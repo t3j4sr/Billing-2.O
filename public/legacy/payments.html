@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Payments — RST Marketing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="theme.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* ============================================================
+           PAYMENTS — Lavender Ledger palette (matches shared theme.css)
+           All tokens mirror :root in theme.css
+           ============================================================ */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #F6F5FB;
+            color: #1B1730;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* bg-glows hidden by theme.css already; repeated for local override */
+        .bg-glows { display: none !important; }
+
+        /* ---- Layout ---- */
+        .shell {
+            position: relative;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: calc(80px + env(safe-area-inset-top, 0px)) 24px 80px;
+        }
+
+        /* ---- Top Bar (desktop) ---- */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .page-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #6C63FF;
+            letter-spacing: -0.03em;
+        }
+
+        /* ---- Summary Strip ---- */
+        .summary-strip {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .summary-chip {
+            flex: 1;
+            min-width: 150px;
+            background: #FFFFFF;
+            border: 1px solid rgba(108, 99, 255, 0.12);
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 10px rgba(30, 20, 60, 0.05);
+        }
+
+        .summary-chip .chip-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #6B6580;
+            margin-bottom: 6px;
+        }
+
+        .summary-chip .chip-value {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: #1B1730;
+        }
+
+        /* Chip semantic tints via border only — no background fill */
+        .summary-chip.billed  { border-color: rgba(108, 99, 255, 0.20); }
+        .summary-chip.billed .chip-value  { color: #6C63FF; }
+
+        .summary-chip.received { border-color: rgba(47, 174, 121, 0.22); }
+        .summary-chip.received .chip-value { color: #2FAE79; }
+
+        .summary-chip.pending  { border-color: rgba(232, 169, 58, 0.28); }
+        .summary-chip.pending .chip-value  { color: #C8860A; }
+
+        .summary-chip.buyers  {
+            border-color: rgba(108, 99, 255, 0.20);
+            cursor: pointer;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+        }
+        .summary-chip.buyers .chip-value { color: #6C63FF; }
+        .summary-chip.buyers:hover {
+            border-color: rgba(108, 99, 255, 0.36);
+            box-shadow: 0 6px 20px rgba(108, 99, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        /* ---- Controls Row ---- */
+        .controls-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 11px 16px;
+            font-size: 16px;
+            font-family: inherit;
+            font-weight: 500;
+            color: #1B1730;
+            background: #FFFFFF;
+            border: 1.5px solid rgba(108, 99, 255, 0.18);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+            height: 44px;
+        }
+
+        .search-input:focus {
+            border-color: #6C63FF;
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.12);
+        }
+
+        .search-input::placeholder { color: #9B96B3; }
+
+        .sort-select {
+            height: 44px;
+            padding: 0 36px 0 14px;
+            font-size: 16px;
+            font-family: inherit;
+            color: #1B1730;
+            background: #FFFFFF;
+            border: 1.5px solid rgba(108, 99, 255, 0.18);
+            border-radius: 10px;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.18s ease;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236C63FF' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        .sort-select:focus { border-color: #6C63FF; }
+
+        .filter-toggle {
+            display: flex;
+            gap: 4px;
+            background: #FFFFFF;
+            border: 1px solid rgba(108, 99, 255, 0.14);
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .filter-btn {
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            color: #6B6580;
+            border: none;
+            background: none;
+            font-family: inherit;
+            min-height: 36px;
+        }
+
+        .filter-btn.active {
+            background: rgba(108, 99, 255, 0.12);
+            color: #6C63FF;
+        }
+
+        .filter-btn:not(.active):hover {
+            color: #1B1730;
+            background: rgba(108, 99, 255, 0.06);
+        }
+
+        /* ---- Loading / Error ---- */
+        .state-msg {
+            text-align: center;
+            padding: 80px 20px;
+            font-size: 1.1rem;
+            color: #6B6580;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 30px; height: 30px;
+            border: 3px solid rgba(108, 99, 255, 0.16);
+            border-top-color: #6C63FF;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ---- Buyer Accordion List ---- */
+        .buyer-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .buyer-accordion {
+            background: #FFFFFF;
+            border: 1px solid rgba(108, 99, 255, 0.10);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(30, 20, 60, 0.05);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        /* Status-aware border tints — subtle, via border not fill */
+        .buyer-accordion.has-pending { border-color: rgba(232, 169, 58, 0.22); }
+        .buyer-accordion.fully-paid  { border-color: rgba(47, 174, 121, 0.18); }
+
+        .buyer-header {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            gap: 14px;
+            user-select: none;
+        }
+
+        .buyer-header:hover { background: rgba(108, 99, 255, 0.04); }
+
+        .buyer-avatar {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg,
+                rgba(108, 99, 255, 0.16),
+                rgba(138, 122, 255, 0.10));
+            border: 1px solid rgba(108, 99, 255, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 800;
+            color: #6C63FF;
+            flex-shrink: 0;
+        }
+
+        .buyer-info { flex: 1; min-width: 0; overflow: hidden; }
+
+        .buyer-name-text {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1B1730;
+            white-space: normal;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        .buyer-meta {
+            font-size: 0.78rem;
+            color: #6B6580;
+            margin-top: 3px;
+        }
+
+        .buyer-amounts {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+            max-width: 200px;
+        }
+
+        .amount-block { text-align: right; }
+
+        .amount-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6B6580;
+            margin-bottom: 2px;
+        }
+
+        .amount-val {
+            font-size: 0.98rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Amount colors — match shared status palette */
+        .amount-val.billed       { color: #6C63FF; }
+        .amount-val.received     { color: #2FAE79; }
+        .amount-val.pending-zero { color: #2FAE79; }
+        .amount-val.pending-pos  { color: #C8860A; }
+
+        /* Add-payment button */
+        .add-payment-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px; height: 36px;
+            border-radius: 9px;
+            border: 1.5px solid rgba(108, 99, 255, 0.22);
+            background: rgba(108, 99, 255, 0.08);
+            color: #6C63FF;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            flex-shrink: 0;
+            font-family: inherit;
+            min-width: 36px;
+        }
+
+        .add-payment-btn:hover {
+            background: rgba(108, 99, 255, 0.16);
+            border-color: rgba(108, 99, 255, 0.40);
+            transform: scale(1.06);
+        }
+
+        /* Add-bill button — coral accent for variety */
+        .add-bill-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px; height: 36px;
+            border-radius: 9px;
+            border: 1.5px solid rgba(255, 122, 89, 0.22);
+            background: rgba(255, 122, 89, 0.08);
+            color: #E8693D;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            flex-shrink: 0;
+            font-family: inherit;
+            min-width: 36px;
+        }
+
+        .add-bill-btn:hover {
+            background: rgba(255, 122, 89, 0.16);
+            border-color: rgba(255, 122, 89, 0.40);
+            transform: scale(1.06);
+        }
+
+        .chevron {
+            color: #9B96B3;
+            font-size: 0.88rem;
+            transition: transform 0.28s ease;
+            flex-shrink: 0;
+        }
+
+        .buyer-accordion.open .chevron { transform: rotate(180deg); }
+
+        /* ---- Buyer Detail Panel ---- */
+        .buyer-detail {
+            display: none;
+            padding: 0 20px 20px;
+            border-top: 1px solid rgba(108, 99, 255, 0.08);
+        }
+
+        .buyer-accordion.open .buyer-detail { display: block; }
+
+        .detail-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 18px;
+            padding-top: 14px;
+        }
+
+        .detail-tab {
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            color: #6B6580;
+            border: none;
+            background: none;
+            font-family: inherit;
+            min-height: 36px;
+        }
+
+        .detail-tab.active {
+            background: rgba(108, 99, 255, 0.10);
+            color: #6C63FF;
+        }
+
+        .detail-tab:not(.active):hover { color: #1B1730; }
+
+        /* ---- Bill/Payment Rows ---- */
+        .bills-section, .payments-section { display: none; }
+        .bills-section.active, .payments-section.active { display: block; }
+
+        .entry-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .entry-table thead th {
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 0.69rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6B6580;
+            border-bottom: 1.5px solid rgba(108, 99, 255, 0.12);
+        }
+
+        .entry-table thead th.right { text-align: right; }
+
+        /* Row backgrounds — white only, no beige/tan */
+        .entry-table tbody tr {
+            border-bottom: 1px solid rgba(108, 99, 255, 0.07);
+            transition: background 0.12s ease;
+        }
+
+        .entry-table tbody tr:hover { background: rgba(108, 99, 255, 0.04); }
+
+        .entry-table tbody tr.clickable-bill-row {
+            cursor: pointer;
+        }
+
+        .entry-table tbody tr.clickable-bill-row:hover {
+            background: rgba(108, 99, 255, 0.07) !important;
+        }
+
+        .entry-table tbody tr:last-child { border-bottom: none; }
+
+        .entry-table tbody td {
+            padding: 11px 12px;
+            color: #1B1730;
+            vertical-align: middle;
+        }
+
+        .entry-table tbody td.right {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Cell semantic colors */
+        .td-bill-no         { font-weight: 700; color: #6C63FF !important; }
+        .td-date            { color: #6B6580 !important; font-size: 0.84rem; }
+        .td-amount-billed   { font-weight: 700; color: #6C63FF !important; }
+        .td-amount-received { font-weight: 700; color: #2FAE79 !important; }
+        .td-amount-pending-pos  { font-weight: 700; color: #C8860A !important; }
+        .td-amount-pending-zero { font-weight: 600; color: #2FAE79 !important; }
+
+        .delete-payment-btn {
+            background: none;
+            border: none;
+            color: #9B96B3;
+            cursor: pointer;
+            font-size: 0.88rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.18s ease;
+            font-family: inherit;
+        }
+
+        .delete-payment-btn:hover {
+            background: rgba(229, 72, 77, 0.08);
+            color: #E5484D;
+        }
+
+        /* ---- Balance Row ---- */
+        .balance-summary-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding: 12px 14px;
+            background: rgba(108, 99, 255, 0.04);
+            border: 1px solid rgba(108, 99, 255, 0.10);
+            border-radius: 10px;
+        }
+
+        .balance-summary-row .bs-label {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #6B6580;
+        }
+
+        .balance-summary-row .bs-amount {
+            font-size: 1.05rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .balance-summary-row .bs-amount.paid    { color: #2FAE79; }
+        .balance-summary-row .bs-amount.pending { color: #C8860A; }
+
+        /* ---- Empty State ---- */
+        .empty-entry {
+            text-align: center;
+            padding: 32px;
+            color: #6B6580;
+            font-size: 0.9rem;
+        }
+
+        /* ---- Add Payment Modal ---- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(27, 23, 48, 0.50);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeInOverlay 0.2s ease;
+        }
+
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        .modal-card {
+            background: #FFFFFF;
+            border: 1px solid rgba(108, 99, 255, 0.14);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 460px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            padding: 32px;
+            animation: slideUpModal 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 16px 60px rgba(30, 20, 60, 0.18);
+        }
+
+        @keyframes slideUpModal {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #1B1730;
+            letter-spacing: -0.02em;
+        }
+
+        .modal-buyer-name {
+            font-size: 0.88rem;
+            color: #6B6580;
+            margin-bottom: 24px;
+            font-weight: 500;
+        }
+
+        .modal-field { margin-bottom: 16px; }
+
+        .modal-field label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6B6580;
+            margin-bottom: 7px;
+        }
+
+        .modal-field input, .modal-field textarea {
+            width: 100%;
+            padding: 11px 14px;
+            font-size: 16px;
+            font-family: inherit;
+            font-weight: 500;
+            color: #1B1730;
+            background: #FFFFFF;
+            border: 1.5px solid rgba(108, 99, 255, 0.18);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+            height: 44px;
+        }
+
+        .modal-field input:focus, .modal-field textarea:focus {
+            border-color: #6C63FF;
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.12);
+        }
+
+        .modal-field textarea {
+            height: auto !important;
+            min-height: 72px;
+            font-weight: 400;
+        }
+
+        .modal-pending-note {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 14px;
+            background: rgba(232, 169, 58, 0.08);
+            border: 1px solid rgba(232, 169, 58, 0.22);
+            border-radius: 9px;
+            margin-bottom: 18px;
+            font-size: 0.84rem;
+            color: #9A6400;
+            font-weight: 500;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1.5px solid rgba(108, 99, 255, 0.18);
+            background: #FFFFFF;
+            color: #6B6580;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            font-family: inherit;
+            min-height: 44px;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(108, 99, 255, 0.06);
+            color: #1B1730;
+        }
+
+        .btn-save-payment {
+            flex: 2;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #6C63FF, #5a54e8);
+            color: #fff;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            font-family: inherit;
+            box-shadow: 0 4px 14px rgba(108, 99, 255, 0.30);
+            min-height: 44px;
+        }
+
+        .btn-save-payment:hover {
+            background: linear-gradient(135deg, #5a54e8, #4d48d0);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(108, 99, 255, 0.38);
+        }
+
+        .btn-save-payment:disabled {
+            background: #E0DFFE;
+            color: #9B96B3;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ---- Pending Bills Modal ---- */
+        .pb-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(27, 23, 48, 0.50);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 2500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .pb-modal-overlay.active { display: flex; animation: fadeInOverlay 0.2s ease; }
+
+        .pb-modal-card {
+            background: #FFFFFF;
+            border: 1px solid rgba(108, 99, 255, 0.14);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            padding: 28px;
+            animation: slideUpModal 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 16px 60px rgba(30, 20, 60, 0.18);
+        }
+
+        .pb-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .pb-modal-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #1B1730;
+            letter-spacing: -0.02em;
+        }
+
+        .pb-modal-close {
+            width: 34px; height: 34px;
+            border-radius: 8px;
+            border: 1px solid rgba(108, 99, 255, 0.14);
+            background: rgba(108, 99, 255, 0.06);
+            color: #6B6580;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.18s ease;
+        }
+
+        .pb-modal-close:hover {
+            background: rgba(229, 72, 77, 0.08);
+            border-color: rgba(229, 72, 77, 0.22);
+            color: #E5484D;
+        }
+
+        .pb-party-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(108, 99, 255, 0.09);
+            background: rgba(108, 99, 255, 0.03);
+            margin-bottom: 8px;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .pb-party-row:hover {
+            background: rgba(108, 99, 255, 0.07);
+            border-color: rgba(108, 99, 255, 0.18);
+        }
+
+        .pb-party-name {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #1B1730;
+        }
+
+        .pb-party-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: rgba(232, 169, 58, 0.10);
+            border: 1px solid rgba(232, 169, 58, 0.24);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #9A6400;
+            white-space: nowrap;
+        }
+
+        /* ---- Responsive ---- */
+        @media (max-width: 768px) {
+            .shell { padding: calc(68px + env(safe-area-inset-top, 0px)) 14px 60px; }
+
+            .buyer-header { padding: 14px 14px; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+            .buyer-avatar { width: 36px; height: 36px; font-size: 0.88rem; border-radius: 9px; }
+
+            .buyer-amounts { gap: 10px; max-width: 140px; }
+            .amount-block:nth-child(2) { display: none; }
+
+            .amount-val { font-size: 0.86rem; }
+            .add-payment-btn { width: 32px; height: 32px; }
+
+            .page-title { font-size: 1.4rem; }
+            .top-bar { flex-direction: column; align-items: flex-start; }
+            .summary-strip { gap: 10px; }
+            .summary-chip { min-width: 0; padding: 14px 16px; }
+            .summary-chip .chip-value { font-size: 1.15rem; }
+            .buyer-detail { padding: 0 12px 14px; }
+            .entry-table thead th, .entry-table tbody td { padding: 8px 10px; font-size: 0.82rem; }
+        }
+
+        @media (max-width: 480px) {
+            .controls-row { flex-direction: column; align-items: stretch; }
+            .filter-toggle { justify-content: center; }
+            .summary-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .buyer-name-text { font-size: 0.92rem; }
+            .amount-label { font-size: 0.64rem; }
+            .amount-val { font-size: 0.82rem; }
+            .modal-card { padding: 20px 16px; }
+        }
+
+        /* ============================================================
+           STATEMENT / LEDGER PRINT DOCUMENT
+           This section is a PRINT format — do not restyle.
+           ============================================================ */
+        .stmt-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.82);
+            backdrop-filter: blur(10px);
+            z-index: 3000;
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 40px 20px 60px;
+        }
+        .stmt-overlay.active { display: flex; animation: fadeInOverlay 0.2s ease; }
+
+        .stmt-card {
+            background: #fff;
+            color: #000;
+            border-radius: 4px;
+            width: 100%;
+            max-width: 820px;
+            padding: 40px 48px;
+            box-shadow: 0 32px 100px rgba(0,0,0,0.8);
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .stmt-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .stmt-print-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            background: #1a1a2e;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: background 0.2s;
+        }
+        .stmt-print-btn:hover { background: #16213e; }
+
+        .stmt-close-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.08);
+            color: #a1a1aa;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+        }
+        .stmt-close-btn:hover { color: #fff; background: rgba(255,255,255,0.14); }
+
+        .stmt-company { text-align: center; margin-bottom: 6px; }
+        .stmt-company-name { font-size: 1.4rem; font-weight: bold; letter-spacing: 1px; }
+        .stmt-company-addr { font-size: 0.82rem; color: #444; margin-top: 3px; }
+        .stmt-title { text-align: center; font-size: 1rem; font-weight: bold; text-decoration: underline; margin: 14px 0 10px; letter-spacing: 0.5px; }
+        .stmt-buyer-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            border-bottom: 1.5px solid #000;
+            padding-bottom: 8px;
+            margin-bottom: 0;
+        }
+        .stmt-buyer-row strong { font-weight: bold; }
+
+        .stmt-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 0; }
+        .stmt-table th { border: 1.5px solid #000; padding: 5px 8px; text-align: left; font-weight: bold; background: #f0f0f0; white-space: nowrap; }
+        .stmt-table th.right { text-align: right; }
+        .stmt-table td { border: 1px solid #888; padding: 4px 8px; vertical-align: top; }
+        .stmt-table td.right { text-align: right; font-variant-numeric: tabular-nums; }
+        .stmt-table tr.bill-row td { background: #fafafa; }
+        .stmt-table tr.payment-row td { background: #fff; }
+        .stmt-table tr.spacer-row td { border: none; height: 4px; background: transparent; }
+        .stmt-table tfoot td { border: 1.5px solid #000; padding: 5px 8px; font-weight: bold; background: #f0f0f0; }
+        .stmt-table tfoot td.right { text-align: right; }
+
+        .stmt-footer-note { margin-top: 28px; font-size: 0.78rem; color: #555; text-align: center; }
+        .stmt-sign-row { display: flex; justify-content: space-between; margin-top: 48px; font-size: 0.83rem; border-top: 1px solid #999; padding-top: 8px; }
+
+        @media print {
+            body > * { display: none !important; }
+            #stmtOverlay { display: block !important; position: static !important; background: none !important; backdrop-filter: none !important; overflow: visible !important; padding: 0 !important; }
+            .stmt-top-bar { display: none !important; }
+            .stmt-card { box-shadow: none !important; border-radius: 0 !important; padding: 24px 32px !important; max-width: 100% !important; }
+            .stmt-table th, .stmt-table td { font-size: 0.78rem !important; }
+            @page { margin: 1cm; }
+        }
+    </style>
+
+    <script src="supabase-config.js"></script>
+</head>
+
+<body>
+    <div class="bg-glows">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <nav class="phone-nav">
+        <button class="nav-back-btn" onclick="goBack()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            Back
+        </button>
+        <div class="nav-title">Payment Collection</div>
+        <div class="nav-spacer"></div>
+    </nav>
+
+    <div class="shell">
+
+        <!-- Summary Strip -->
+        <div class="summary-strip">
+            <div class="summary-chip billed">
+                <div class="chip-label">Total Billed</div>
+                <div class="chip-value" id="summaryTotalBilled">—</div>
+            </div>
+            <div class="summary-chip received">
+                <div class="chip-label">Total Received</div>
+                <div class="chip-value" id="summaryTotalReceived">—</div>
+            </div>
+            <div class="summary-chip pending">
+                <div class="chip-label">Total Pending</div>
+                <div class="chip-value" id="summaryTotalPending">—</div>
+            </div>
+            <div class="summary-chip buyers" onclick="openPendingBillsModal()" title="Click to see parties with pending bills">
+                <div class="chip-label">Bills Pending</div>
+                <div class="chip-value" id="summaryBuyersCount">—</div>
+            </div>
+        </div>
+
+        <div id="lastRefreshed" style="font-size:0.78rem; color:#71717a; text-align:right; margin: 8px 4px 12px 0; font-weight: 500;"></div>
+
+        <!-- Controls Row -->
+        <div class="controls-row">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search buyer…">
+            <select class="sort-select" id="sortSelect">
+                <option value="alpha">Sort A → Z</option>
+                <option value="alpha-desc">Sort Z → A</option>
+                <option value="pending-desc">Highest Pending First</option>
+                <option value="pending-asc">Lowest Pending First</option>
+                <option value="date-newest">Newest Bill First</option>
+                <option value="date-oldest">Oldest Bill First</option>
+            </select>
+            <div class="filter-toggle">
+                <button class="filter-btn active" id="filterAll" onclick="setFilter('all')">All</button>
+                <button class="filter-btn" id="filterPending" onclick="setFilter('pending')">Pending</button>
+                <button class="filter-btn" id="filterClear" onclick="setFilter('clear')">Cleared</button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="state-msg" id="loadingMsg">
+            <div class="spinner"></div>
+            <br>Loading payment data…
+        </div>
+
+        <!-- Buyer List -->
+        <div class="buyer-list" id="buyerList" style="display:none;"></div>
+
+    </div>
+
+    <!-- ===== ADD PAYMENT MODAL ===== -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-card">
+            <div class="modal-title">Record Payment</div>
+            <div class="modal-buyer-name" id="modalBuyerName">–</div>
+
+            <div class="modal-pending-note" id="modalPendingNote" style="display:none;">
+                ⚠️ Pending balance: <span id="modalPendingAmount" style="font-weight:800; margin-left:4px;"></span>
+            </div>
+
+            <div class="modal-field">
+                <label>Amount Received (₹)</label>
+                <input type="number" id="modalAmount" placeholder="e.g. 30000" min="1" step="0.01">
+            </div>
+
+            <div class="modal-field">
+                <label>Date Received</label>
+                <input type="date" id="modalDate">
+            </div>
+
+            <div class="modal-field">
+                <label>Notes (optional)</label>
+                <div class="payment-method-selector" style="display: flex; gap: 8px; margin-bottom: 8px;">
+                    <button type="button" class="method-btn" onclick="selectPaymentMethod('NEFT')" style="flex: 1; padding: 8px; border: 1px solid rgba(0,0,0,0.1); border-radius: 4px; background: #faf8f5; color: #2c1a0e; cursor: pointer; font-family: inherit; font-size: 0.85rem; font-weight: 600; transition: all 0.15s;">NEFT</button>
+                    <button type="button" class="method-btn" onclick="selectPaymentMethod('Cash')" style="flex: 1; padding: 8px; border: 1px solid rgba(0,0,0,0.1); border-radius: 4px; background: #faf8f5; color: #2c1a0e; cursor: pointer; font-family: inherit; font-size: 0.85rem; font-weight: 600; transition: all 0.15s;">Cash</button>
+                    <button type="button" class="method-btn" onclick="selectPaymentMethod('Cheque')" style="flex: 1; padding: 8px; border: 1px solid rgba(0,0,0,0.1); border-radius: 4px; background: #faf8f5; color: #2c1a0e; cursor: pointer; font-family: inherit; font-size: 0.85rem; font-weight: 600; transition: all 0.15s;">Cheque</button>
+                </div>
+                <input type="text" id="modalNotes" placeholder="e.g. Reference / Transaction details" style="width: 100%;">
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-save-payment" id="btnSavePayment" onclick="savePayment()">💾 Save Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ADD MANUAL BILL MODAL ===== -->
+    <div class="modal-overlay" id="addBillModal">
+        <div class="modal-card">
+            <div class="modal-title">Add Manual Bill</div>
+            <div class="modal-buyer-name" id="addBillBuyerName">–</div>
+
+            <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" id="addBillAdhocCheckbox" onchange="toggleManualBillFields()" style="width: 18px; height: 18px; cursor: pointer;">
+                <label for="addBillAdhocCheckbox" style="font-size: 0.85rem; font-weight: 600; color: #fbbf24 !important; cursor: pointer; user-select: none;">
+                    Ad-hoc amount (No bill number / date)
+                </label>
+            </div>
+
+            <div class="modal-field" id="fieldBillNumber">
+                <label>Bill Number</label>
+                <input type="number" id="addBillNumber" placeholder="e.g. 42" min="1" step="1">
+            </div>
+
+            <div class="modal-field" id="fieldBillDate">
+                <label>Bill Date</label>
+                <input type="date" id="addBillDate">
+            </div>
+
+            <div class="modal-field">
+                <label>Amount (₹)</label>
+                <input type="number" id="addBillAmount" placeholder="e.g. 5000" min="0.01" step="0.01">
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeAddBillModal()">Cancel</button>
+                <button class="btn-save-payment" id="btnSaveManualBill" onclick="saveManualBill()">📋 Save Bill</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PENDING BILLS MODAL ===== -->
+    <div class="pb-modal-overlay" id="pbModalOverlay">
+        <div class="pb-modal-card">
+            <div class="pb-modal-header">
+                <div class="pb-modal-title">⚠️ Bills Pending Payment</div>
+                <button class="pb-modal-close" onclick="closePendingBillsModal()">✕</button>
+            </div>
+            <div id="pbModalBody"></div>
+        </div>
+    </div>
+
+    <!-- ===== STATEMENT OVERLAY ===== -->
+    <div class="stmt-overlay" id="stmtOverlay">
+        <div style="width:100%; max-width:820px;">
+            <!-- Controls bar (hidden on print) -->
+            <div class="stmt-top-bar">
+                <button class="stmt-close-btn" onclick="closeStatement()">✕ Close</button>
+                <button class="stmt-print-btn" onclick="doPrintStatement()">🖨️ Print / Save PDF</button>
+            </div>
+            <!-- Statement document -->
+            <div class="stmt-card" id="stmtContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // SUPABASE SETUP
+        // ============================================================
+        const SUPABASE_URL = 'https://isdpneifouaejywcrpee.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzZHBuZWlmb3VhZWp5d2NycGVlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2Nzc1MDQsImV4cCI6MjA5OTI1MzUwNH0.26X9t34GuJUrZl6FctG-pKOOVYl7osp65iS-cBhfupU';
+
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        let allBills = [];
+        let allPayments = [];
+        let currentFilter = 'all';
+        let currentSort = 'alpha';
+        let modalBuyerKey = '';
+        let addBillBuyerKey = '';
+
+        // ============================================================
+        // PHONE-STYLE BACK NAVIGATION
+        // ============================================================
+
+        // Close open accordion on popstate (swipe back / browser back)
+        window.addEventListener('popstate', function(e) {
+            // If a modal is open, close it first
+            if (document.getElementById('paymentModal').classList.contains('active')) {
+                closeModal();
+                return;
+            }
+            if (document.getElementById('pbModalOverlay').classList.contains('active')) {
+                closePendingBillsModal();
+                return;
+            }
+            if (document.getElementById('stmtOverlay').classList.contains('active')) {
+                closeStatement();
+                return;
+            }
+            // If an accordion is open, close it
+            const openAccordion = document.querySelector('.buyer-accordion.open');
+            if (openAccordion) {
+                openAccordion.classList.remove('open');
+                return;
+            }
+        });
+
+        // Push initial state on page load
+        window.addEventListener('load', function() {
+            history.replaceState({ page: 'payments' }, '');
+        });
+
+        // Unified Back button handler
+        function goBack() {
+            const paymentModal = document.getElementById('paymentModal');
+            const addBillModal = document.getElementById('addBillModal');
+            const pbModalOverlay = document.getElementById('pbModalOverlay');
+            const stmtOverlay = document.getElementById('stmtOverlay');
+            const openAccordion = document.querySelector('.buyer-accordion.open');
+
+            if (paymentModal && paymentModal.classList.contains('active')) {
+                paymentModal.classList.remove('active');
+            } else if (addBillModal && addBillModal.classList.contains('active')) {
+                addBillModal.classList.remove('active');
+            } else if (pbModalOverlay && pbModalOverlay.classList.contains('active')) {
+                pbModalOverlay.classList.remove('active');
+            } else if (stmtOverlay && stmtOverlay.classList.contains('active')) {
+                stmtOverlay.classList.remove('active');
+            } else if (openAccordion) {
+                openAccordion.classList.remove('open');
+            } else {
+                history.back();
+            }
+        }
+
+
+
+        // ---- Navigate to view bill ----
+        function loadBill(billNumber) {
+            window.location.href = '/legacy/index.html?loadBill=' + billNumber;
+        }
+
+        // ============================================================
+        // LOAD DATA
+        // ============================================================
+        async function loadAll(buyerToReopen = null) {
+            document.getElementById('loadingMsg').style.display = 'block';
+            document.getElementById('buyerList').style.display = 'none';
+
+            try {
+                const [billsRes, paymentsRes] = await Promise.all([
+                    sb.from('bills').select('id, bill_number, buyer_name, total, invoice_date, created_at').order('invoice_date', { ascending: true }),
+                    sb.from('payments').select('*').order('date_received', { ascending: true })
+                ]);
+
+                if (billsRes.error) throw billsRes.error;
+                if (paymentsRes.error) throw paymentsRes.error;
+
+                allBills = billsRes.data || [];
+                allPayments = paymentsRes.data || [];
+
+                document.getElementById('lastRefreshed').textContent = 'Last refreshed: ' + new Date().toLocaleTimeString('en-IN');
+                renderAll(buyerToReopen);
+            } catch (err) {
+                document.getElementById('loadingMsg').innerHTML = `<span style="color:#ef4444;">Error: ${err.message}</span>`;
+            }
+        }
+
+        // ============================================================
+        // DATA AGGREGATION
+        // ============================================================
+        function buildBuyerData() {
+            // Group bills by buyer
+            const buyerMap = {};
+
+            allBills.forEach(b => {
+                const key = (b.buyer_name || 'Unknown Buyer').replace(/\s+/g, ' ').trim();
+                if (!buyerMap[key]) {
+                    buyerMap[key] = { name: key, bills: [], totalBilled: 0, latestBillDate: null };
+                }
+                buyerMap[key].bills.push(b);
+                buyerMap[key].totalBilled += parseFloat(b.total) || 0;
+
+                const d = b.invoice_date || b.created_at;
+                if (d && (!buyerMap[key].latestBillDate || d > buyerMap[key].latestBillDate)) {
+                    buyerMap[key].latestBillDate = d;
+                }
+                if (d && (!buyerMap[key].oldestBillDate || d < buyerMap[key].oldestBillDate)) {
+                    buyerMap[key].oldestBillDate = d;
+                }
+            });
+
+            // Group payments by buyer — case-insensitive match
+            allPayments.forEach(p => {
+                const rawKey = (p.buyer_name || 'Unknown Buyer').replace(/\s+/g, ' ').trim();
+                // Try exact match first, then case-insensitive
+                let matchedKey = buyerMap[rawKey] ? rawKey :
+                    Object.keys(buyerMap).find(k => k.toLowerCase() === rawKey.toLowerCase()) || rawKey;
+
+                if (!buyerMap[matchedKey]) {
+                    // Buyer exists only in payments (no bills)
+                    buyerMap[matchedKey] = { name: matchedKey, bills: [], totalBilled: 0, latestBillDate: null, oldestBillDate: null };
+                }
+                if (!buyerMap[matchedKey].payments) buyerMap[matchedKey].payments = [];
+                buyerMap[matchedKey].payments.push(p);
+            });
+
+            // Calculate totals
+            Object.values(buyerMap).forEach(buyer => {
+                buyer.payments = buyer.payments || [];
+                buyer.totalReceived = buyer.payments.reduce((s, p) => s + parseFloat(p.amount_received), 0);
+                buyer.totalPending = Math.max(0, buyer.totalBilled - buyer.totalReceived);
+            });
+
+            return buyerMap;
+        }
+
+        // ============================================================
+        // RENDER
+        // ============================================================
+        function renderAll(buyerToReopen = null) {
+            const buyerMap = buildBuyerData();
+            let buyers = Object.values(buyerMap);
+
+            // Filter
+            if (currentFilter === 'pending') {
+                buyers = buyers.filter(b => b.totalPending > 0.01);
+            } else if (currentFilter === 'clear') {
+                buyers = buyers.filter(b => b.totalPending < 0.01);
+            }
+
+            // Search
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (q) {
+                buyers = buyers.filter(b => b.name.toLowerCase().includes(q));
+            }
+
+            // Sort
+            const sort = document.getElementById('sortSelect').value;
+            if (sort === 'alpha') buyers.sort((a, b) => a.name.localeCompare(b.name));
+            else if (sort === 'alpha-desc') buyers.sort((a, b) => b.name.localeCompare(a.name));
+            else if (sort === 'pending-desc') buyers.sort((a, b) => b.totalPending - a.totalPending);
+            else if (sort === 'pending-asc') buyers.sort((a, b) => a.totalPending - b.totalPending);
+            else if (sort === 'date-newest') buyers.sort((a, b) => (b.latestBillDate || '').localeCompare(a.latestBillDate || ''));
+            else if (sort === 'date-oldest') buyers.sort((a, b) => (a.oldestBillDate || '').localeCompare(b.oldestBillDate || ''));
+
+            // Update summary
+            const allBuyerData = Object.values(buyerMap);
+            const totalBilled = allBuyerData.reduce((s, b) => s + b.totalBilled, 0);
+            const totalReceived = allBuyerData.reduce((s, b) => s + b.totalReceived, 0);
+            const totalPending = allBuyerData.reduce((s, b) => s + b.totalPending, 0);
+            const pendingCount = allBuyerData.filter(b => b.totalPending > 0.01).length;
+            // Count total individual bills that have pending payment
+            const pendingBillsCount = allBuyerData.filter(b => b.totalPending > 0.01).reduce((sum, b) => sum + b.bills.length, 0);
+
+            document.getElementById('summaryTotalBilled').textContent = formatCurrency(totalBilled);
+            document.getElementById('summaryTotalReceived').textContent = formatCurrency(totalReceived);
+            document.getElementById('summaryTotalPending').textContent = formatCurrency(totalPending);
+            document.getElementById('summaryBuyersCount').textContent = pendingBillsCount;
+
+            // Render the list
+            const container = document.getElementById('buyerList');
+            document.getElementById('loadingMsg').style.display = 'none';
+            container.style.display = 'flex';
+            container.innerHTML = '';
+
+            if (buyers.length === 0) {
+                container.innerHTML = `<div class="state-msg">No buyers found.</div>`;
+                return;
+            }
+
+            buyers.forEach(buyer => {
+                const isPending = buyer.totalPending > 0.01;
+                const accordion = document.createElement('div');
+                accordion.className = `buyer-accordion ${isPending ? 'has-pending' : 'fully-paid'}`;
+                accordion.dataset.buyer = buyer.name;
+
+                const initials = buyer.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+                const billCount = buyer.bills.length;
+                const payCount = buyer.payments.length;
+
+                accordion.innerHTML = `
+                    <div class="buyer-header" onclick="toggleAccordion(this)">
+                        <div class="buyer-avatar">${initials}</div>
+                        <div class="buyer-info">
+                            <div class="buyer-name-text">${buyer.name}</div>
+                            <div class="buyer-meta">${billCount} bill${billCount !== 1 ? 's' : ''} · ${payCount} payment${payCount !== 1 ? 's' : ''}</div>
+                        </div>
+                        <div class="buyer-amounts">
+                            <div class="amount-block">
+                                <div class="amount-label">Billed</div>
+                                <div class="amount-val billed">₹${formatCurrency(buyer.totalBilled)}</div>
+                            </div>
+                            <div class="amount-block">
+                                <div class="amount-label">Received</div>
+                                <div class="amount-val received">₹${formatCurrency(buyer.totalReceived)}</div>
+                            </div>
+                            <div class="amount-block">
+                                <div class="amount-label">Pending</div>
+                                <div class="amount-val ${isPending ? 'pending-pos' : 'pending-zero'}">
+                                    ${isPending ? '₹' + formatCurrency(buyer.totalPending) : '✓ Cleared'}
+                                </div>
+                            </div>
+                        </div>
+                        <button class="add-payment-btn" title="Record Payment" onclick="openModal(event, '${buyer.name.replace(/'/g, "\\'")}', ${buyer.totalPending.toFixed(2)})">+</button>
+                        <button class="add-bill-btn" title="Add Manual Bill" onclick="openAddBillModal(event, this)">📋</button>
+                        <div class="chevron">▼</div>
+                    </div>
+                    <div class="buyer-detail">
+                        ${buildDetailHTML(buyer)}
+                    </div>
+                `;
+                container.appendChild(accordion);
+            });
+
+            if (buyerToReopen) {
+                const targetAcc = [...container.querySelectorAll('.buyer-accordion')]
+                    .find(a => a.dataset.buyer === buyerToReopen);
+                if (targetAcc) {
+                    const header = targetAcc.querySelector('.buyer-header');
+                    if (header) {
+                        toggleAccordion(header);
+                        setTimeout(() => targetAcc.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+                    }
+                }
+            }
+        }
+
+        function buildDetailHTML(buyer) {
+            // Sort bills by invoice_date oldest first
+            const sortedBills = [...buyer.bills].sort((a, b) => {
+                const da = a.invoice_date || a.created_at || '';
+                const db = b.invoice_date || b.created_at || '';
+                return da.localeCompare(db);
+            });
+
+            // Sort payments by date_received oldest first
+            const sortedPayments = [...buyer.payments].sort((a, b) => a.date_received.localeCompare(b.date_received));
+
+            let billsHTML = '';
+            if (sortedBills.length === 0) {
+                billsHTML = '<div class="empty-entry">No bills found for this buyer.</div>';
+            } else {
+                billsHTML = `
+                    <div class="table-wrapper">
+                        <table class="entry-table">
+                            <thead>
+                                <tr>
+                                    <th>Bill No</th>
+                                    <th>Date</th>
+                                    <th class="right">Amount</th>
+                                    <th style="width: 32px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${sortedBills.map(b => {
+                                    const isManual = b.bill_number < 0;
+                                    const billNoDisplay = isManual ? '—' : `#${b.bill_number}`;
+                                    const dateDisplay = isManual ? '—' : formatDisplayDate(b.invoice_date || b.created_at);
+                                    const rowClick = isManual ? `alert('This is a manual ad-hoc entry and has no printable bill invoice.')` : `loadBill(${b.bill_number})`;
+                                    return `
+                                        <tr class="clickable-bill-row" onclick="${rowClick}">
+                                            <td class="td-bill-no">${billNoDisplay}</td>
+                                            <td class="td-date">${dateDisplay}</td>
+                                            <td class="right td-amount-billed">₹${formatCurrency(parseFloat(b.total))}</td>
+                                            <td>
+                                                <button class="delete-payment-btn" 
+                                                        title="Delete Bill" 
+                                                        onclick="event.stopPropagation(); deleteBill('${b.id}', ${b.bill_number}, '${buyer.name.replace(/'/g, "\\'")}')">
+                                                    ✕
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            let paymentsHTML = '';
+            if (sortedPayments.length === 0) {
+                paymentsHTML = '<div class="empty-entry">No payments recorded yet. Click + to add one.</div>';
+            } else {
+                paymentsHTML = `
+                    <div class="table-wrapper">
+                        <table class="entry-table">
+                            <thead>
+                                <tr>
+                                    <th>Date Received</th>
+                                    <th>Notes</th>
+                                    <th class="right">Amount</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${sortedPayments.map(p => `
+                                    <tr>
+                                        <td class="td-date">${formatDisplayDate(p.date_received)}</td>
+                                        <td style="color:#71717a; font-size:0.85rem;">${p.notes || '—'}</td>
+                                        <td class="right td-amount-received">₹${formatCurrency(parseFloat(p.amount_received))}</td>
+                                        <td><button class="delete-payment-btn" onclick="deletePayment('${p.id}', '${buyer.name.replace(/'/g, "\\'")}')">✕</button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            const pending = buyer.totalPending;
+            const isPending = pending > 0.01;
+
+            return `
+                <div class="detail-tabs">
+                    <button class="detail-tab active" onclick="switchTab(this, 'bills', '${buyer.name.replace(/'/g, "\\'")}')">Bills (${buyer.bills.length})</button>
+                    <button class="detail-tab" onclick="switchTab(this, 'payments', '${buyer.name.replace(/'/g, "\\'")}')">Payments (${buyer.payments.length})</button>
+                    <button class="detail-tab" onclick="printStatement('${buyer.name.replace(/'/g, "\\'")}')">Statement</button>
+                </div>
+                <div class="bills-section active" data-tab="bills">
+                    ${billsHTML}
+                </div>
+                <div class="payments-section" data-tab="payments">
+                    ${paymentsHTML}
+                </div>
+                <div class="balance-summary-row">
+                    <span class="bs-label">Total Billed: ₹${formatCurrency(buyer.totalBilled)} &nbsp;|&nbsp; Total Received: ₹${formatCurrency(buyer.totalReceived)}</span>
+                    <span class="bs-amount ${isPending ? 'pending' : 'paid'}">
+                        ${isPending ? '₹' + formatCurrency(pending) + ' pending' : 'Fully Cleared'}
+                    </span>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // TAB / ACCORDION
+        // ============================================================
+        function toggleAccordion(headerEl) {
+            const accordion = headerEl.closest('.buyer-accordion');
+            const wasOpen = accordion.classList.contains('open');
+
+            // Close any open accordion first
+            document.querySelectorAll('.buyer-accordion.open').forEach(a => {
+                a.classList.remove('open');
+            });
+
+            if (!wasOpen) {
+                accordion.classList.add('open');
+                // Push a history entry so swipe/back closes the accordion
+                const buyerName = accordion.dataset.buyer || '';
+                history.pushState({ accordionOpen: buyerName }, '');
+            }
+        }
+
+        function switchTab(btn, tabName, buyerName) {
+            const detail = btn.closest('.buyer-detail');
+            detail.querySelectorAll('.detail-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+
+            detail.querySelectorAll('.bills-section, .payments-section').forEach(p => p.classList.remove('active'));
+            detail.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+        }
+
+        // ============================================================
+        // FILTER & SORT
+        // ============================================================
+        function setFilter(type) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('filter' + type.charAt(0).toUpperCase() + type.slice(1)).classList.add('active');
+            renderAll();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', renderAll);
+        document.getElementById('sortSelect').addEventListener('change', renderAll);
+
+        // ============================================================
+        // MODAL
+        // ============================================================
+        function openModal(event, buyerName, pendingAmount) {
+            event.stopPropagation();
+            modalBuyerKey = buyerName;
+
+            document.getElementById('modalBuyerName').textContent = buyerName;
+            document.getElementById('modalAmount').value = '';
+            document.getElementById('modalNotes').value = '';
+            clearPaymentMethodSelection();
+
+            // Set today's date
+            const today = new Date();
+            const offset = today.getTimezoneOffset() * 60000;
+            document.getElementById('modalDate').value = new Date(today.getTime() - offset).toISOString().split('T')[0];
+
+            if (pendingAmount > 0.01) {
+                document.getElementById('modalPendingNote').style.display = 'flex';
+                document.getElementById('modalPendingAmount').textContent = '₹' + formatCurrency(pendingAmount);
+            } else {
+                document.getElementById('modalPendingNote').style.display = 'none';
+            }
+
+            document.getElementById('paymentModal').classList.add('active');
+            setTimeout(() => document.getElementById('modalAmount').focus(), 100);
+        }
+
+        function selectPaymentMethod(method) {
+            const input = document.getElementById('modalNotes');
+            input.value = method;
+            
+            // Highlight selected button
+            document.querySelectorAll('.payment-method-selector .method-btn').forEach(btn => {
+                if (btn.textContent === method) {
+                    btn.style.background = '#c1603c';
+                    btn.style.color = '#ffffff';
+                    btn.style.borderColor = '#c1603c';
+                } else {
+                    btn.style.background = '#faf8f5';
+                    btn.style.color = '#2c1a0e';
+                    btn.style.borderColor = 'rgba(0,0,0,0.1)';
+                }
+            });
+        }
+
+        function clearPaymentMethodSelection() {
+            document.querySelectorAll('.payment-method-selector .method-btn').forEach(btn => {
+                btn.style.background = '#faf8f5';
+                btn.style.color = '#2c1a0e';
+                btn.style.borderColor = 'rgba(0,0,0,0.1)';
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+            modalBuyerKey = '';
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('paymentModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ============================================================
+        // ADD MANUAL BILL MODAL
+        // ============================================================
+        function openAddBillModal(event, btn) {
+            event.stopPropagation();
+            const accordion = btn.closest('.buyer-accordion');
+            addBillBuyerKey = accordion.dataset.buyer;
+
+            document.getElementById('addBillBuyerName').textContent = addBillBuyerKey;
+            document.getElementById('addBillNumber').value = '';
+            document.getElementById('addBillAmount').value = '';
+
+            const checkbox = document.getElementById('addBillAdhocCheckbox');
+            if (checkbox) {
+                checkbox.checked = false;
+                toggleManualBillFields();
+            }
+
+            const today = new Date();
+            const offset = today.getTimezoneOffset() * 60000;
+            document.getElementById('addBillDate').value = new Date(today.getTime() - offset).toISOString().split('T')[0];
+
+            const saveBtn = document.getElementById('btnSaveManualBill');
+            saveBtn.disabled = false;
+            saveBtn.textContent = '📋 Save Bill';
+            saveBtn.style.background = '';
+            saveBtn.style.boxShadow = '';
+
+            document.getElementById('addBillModal').classList.add('active');
+            setTimeout(() => document.getElementById('addBillNumber').focus(), 100);
+        }
+
+        function closeAddBillModal() {
+            document.getElementById('addBillModal').classList.remove('active');
+            addBillBuyerKey = '';
+        }
+
+        // Close add-bill modal on backdrop click
+        document.getElementById('addBillModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAddBillModal();
+        });
+
+        async function saveManualBill() {
+            const isAdhoc = document.getElementById('addBillAdhocCheckbox').checked;
+            const amount = parseFloat(document.getElementById('addBillAmount').value);
+
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount.');
+                return;
+            }
+
+            const saveBtn = document.getElementById('btnSaveManualBill');
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving…';
+
+            try {
+                let billNumber;
+                let billDate;
+
+                if (isAdhoc) {
+                    // Query for the smallest negative bill number
+                    const { data, error: qErr } = await sb.from('bills')
+                        .select('bill_number')
+                        .lt('bill_number', 0)
+                        .order('bill_number', { ascending: true })
+                        .limit(1);
+                    if (qErr) throw qErr;
+
+                    const minNum = (data && data.length > 0) ? data[0].bill_number : 0;
+                    billNumber = minNum - 1;
+                    billDate = null;
+                } else {
+                    billNumber = parseInt(document.getElementById('addBillNumber').value);
+                    billDate = document.getElementById('addBillDate').value;
+
+                    if (!billNumber || billNumber <= 0) {
+                        alert('Please enter a valid bill number.');
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = '📋 Save Bill';
+                        return;
+                    }
+                    if (!billDate) {
+                        alert('Please select a date.');
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = '📋 Save Bill';
+                        return;
+                    }
+                }
+
+                const { data, error } = await sb.from('bills').insert([{
+                    bill_number: billNumber,
+                    buyer_name: addBillBuyerKey,
+                    invoice_date: billDate,
+                    items: [],
+                    subtotal: amount,
+                    cgst: 0,
+                    sgst: 0,
+                    total: amount
+                }]).select();
+
+                if (error) {
+                    if (error.code === '23505') {
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = '📋 Save Bill';
+                        alert('Bill #' + billNumber + ' already exists. Please use a different number.');
+                        return;
+                    }
+                    throw error;
+                }
+
+                saveBtn.textContent = 'Saved!';
+                saveBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                saveBtn.style.boxShadow = '0 4px 16px rgba(16, 185, 129, 0.4)';
+
+                const buyerToReopen = addBillBuyerKey;
+                setTimeout(async () => {
+                    closeAddBillModal();
+                    saveBtn.style.background = '';
+                    saveBtn.style.boxShadow = '';
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = '📋 Save Bill';
+                    await loadAll(buyerToReopen);
+                }, 1200);
+
+            } catch (err) {
+                console.error('Save manual bill error:', err);
+                saveBtn.disabled = false;
+                saveBtn.textContent = '📋 Save Bill';
+                saveBtn.style.background = '';
+                saveBtn.style.boxShadow = '';
+                alert('Error saving bill: ' + err.message);
+            }
+        }
+
+        // ============================================================
+        // SAVE PAYMENT
+        // ============================================================
+        async function savePayment() {
+            const amountVal = parseFloat(document.getElementById('modalAmount').value);
+            const dateVal = document.getElementById('modalDate').value;
+            const notesVal = document.getElementById('modalNotes').value.trim();
+
+            if (!amountVal || amountVal <= 0) {
+                alert('Please enter a valid amount.');
+                return;
+            }
+            if (!dateVal) {
+                alert('Please select a date.');
+                return;
+            }
+
+            const btn = document.getElementById('btnSavePayment');
+            btn.disabled = true;
+            btn.textContent = 'Saving…';
+
+            try {
+                const { data, error } = await sb.from('payments').insert([{
+                    buyer_name: modalBuyerKey,
+                    amount_received: amountVal,
+                    date_received: dateVal,
+                    notes: notesVal || null
+                }]).select();
+
+                if (error) throw error;
+
+                // Show success briefly, then close
+                btn.textContent = 'Saved!';
+                btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                btn.style.boxShadow = '0 4px 16px rgba(16, 185, 129, 0.4)';
+
+                const buyerToReopen = modalBuyerKey;
+                setTimeout(async () => {
+                    closeModal();
+                    // Reset button styles for next open
+                    btn.style.background = '';
+                    btn.style.boxShadow = '';
+                    btn.disabled = false;
+                    btn.textContent = 'Save Payment';
+                    await loadAll(buyerToReopen);
+                }, 1200);
+
+            } catch (err) {
+                console.error('Save payment error:', err);
+                btn.disabled = false;
+                btn.textContent = 'Save Payment';
+                btn.style.background = '';
+                btn.style.boxShadow = '';
+
+                // Show a more descriptive error
+                const msg = err.message || 'Unknown error';
+                if (msg.includes('relation "payments" does not exist') || msg.includes('does not exist')) {
+                    alert('The payments table does not exist in Supabase yet.\n\nPlease run the SQL in:\npublic/legacy/payments-schema.sql\nin your Supabase SQL Editor first.');
+                } else {
+                    alert('Error saving payment:\n' + msg);
+                }
+            }
+        }
+
+        // ============================================================
+        // DELETE PAYMENT
+        // ============================================================
+        async function deletePayment(paymentId, buyerName) {
+            if (!confirm(`Delete this payment entry for ${buyerName}?`)) return;
+
+            const { error } = await sb.from('payments').delete().eq('id', paymentId);
+            if (error) {
+                alert('Error deleting payment: ' + error.message);
+                return;
+            }
+            await loadAll(buyerName);
+        }
+
+        async function deleteBill(billId, billNumber, buyerName) {
+            const billLabel = billNumber < 0 ? 'ad-hoc entry' : `bill #${billNumber}`;
+            if (!confirm(`Are you sure you want to delete this ${billLabel} for ${buyerName}?`)) return;
+
+            try {
+                const { error } = await sb.from('bills').delete().eq('id', billId);
+                if (error) throw error;
+                await loadAll(buyerName);
+            } catch (err) {
+                alert('Error deleting bill: ' + err.message);
+            }
+        }
+
+        function toggleManualBillFields() {
+            const isAdhoc = document.getElementById('addBillAdhocCheckbox').checked;
+            const numberField = document.getElementById('fieldBillNumber');
+            const dateField = document.getElementById('fieldBillDate');
+
+            if (isAdhoc) {
+                numberField.style.display = 'none';
+                dateField.style.display = 'none';
+            } else {
+                numberField.style.display = 'block';
+                dateField.style.display = 'block';
+            }
+        }
+
+        // ============================================================
+        // REAL-TIME SUBSCRIPTIONS
+        // ============================================================
+        function setupRealtime() {
+            // Listen for new bills
+            sb.channel('bills-changes')
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bills' }, (payload) => {
+                    allBills.push(payload.new);
+                    renderAll();
+                    document.getElementById('lastRefreshed').textContent = 'Live update: ' + new Date().toLocaleTimeString('en-IN');
+                })
+                .subscribe();
+
+            // Listen for payment changes
+            sb.channel('payments-changes')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, async () => {
+                    // Re-fetch payments on any change
+                    const { data } = await sb.from('payments').select('*').order('date_received', { ascending: true });
+                    allPayments = data || [];
+                    renderAll();
+                    document.getElementById('lastRefreshed').textContent = 'Live update: ' + new Date().toLocaleTimeString('en-IN');
+                })
+                .subscribe();
+        }
+
+        // ============================================================
+        // FORMATTERS
+        // ============================================================
+        function formatCurrency(val) {
+            if (isNaN(val) || val === null) return '0';
+            return val.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return '—';
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d)) return dateStr;
+            return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        // ============================================================
+        // PRINT STATEMENT
+        // ============================================================
+        function printStatement(buyerName) {
+            const buyerMap = buildBuyerData();
+            const buyer = Object.values(buyerMap).find(b => b.name === buyerName);
+            if (!buyer) return;
+
+            // Build chronological ledger — interleave bills and payments by date
+            const entries = [];
+
+            buyer.bills.forEach(b => {
+                entries.push({
+                    type: 'bill',
+                    date: b.invoice_date || b.created_at || '',
+                    billNo: b.bill_number,
+                    amount: parseFloat(b.total) || 0,
+                    notes: ''
+                });
+            });
+
+            buyer.payments.forEach(p => {
+                entries.push({
+                    type: 'payment',
+                    date: p.date_received || '',
+                    billNo: '',
+                    received: parseFloat(p.amount_received) || 0,
+                    notes: p.notes || ''
+                });
+            });
+
+            // Sort by date
+            entries.sort((a, b) => {
+                const da = a.date || '';
+                const db = b.date || '';
+                if (da === db) return a.type === 'bill' ? -1 : 1; // bills before payments on same day
+                return da.localeCompare(db);
+            });
+
+            // Build running balance rows
+            let runningBalance = 0;
+            let rows = '';
+            entries.forEach((e, i) => {
+                if (e.type === 'bill') {
+                    runningBalance += e.amount;
+                    const isAdhoc = e.billNo < 0;
+                    rows += `
+                        <tr class="bill-row">
+                            <td>${isAdhoc ? '—' : formatDisplayDate(e.date)}</td>
+                            <td>${isAdhoc ? '—' : e.billNo}</td>
+                            <td class="right">${fmtNum(e.amount)}</td>
+                            <td></td>
+                            <td></td>
+                            <td>${isAdhoc ? 'previous pending' : ''}</td>
+                        </tr>`;
+                } else {
+                    runningBalance -= e.received;
+                    const bal = runningBalance < 0.01 ? '0' : fmtNum(runningBalance);
+                    rows += `
+                        <tr class="payment-row">
+                            <td>${formatDisplayDate(e.date)}</td>
+                            <td></td>
+                            <td></td>
+                            <td class="right">${fmtNum(e.received)}</td>
+                            <td class="right">${bal}</td>
+                            <td>${e.notes}</td>
+                        </tr>`;
+                }
+
+                // Add a small spacer after payment rows (visual grouping like Excel)
+                if (e.type === 'payment' && i < entries.length - 1) {
+                    rows += `<tr class="spacer-row"><td colspan="6"></td></tr>`;
+                }
+            });
+
+            const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+            const isPending = buyer.totalPending > 0.01;
+            const pendingText = isPending ? fmtNum(buyer.totalPending) + ' pending' : 'NIL — Account Clear';
+
+            const stmtHTML = `
+                <div class="stmt-company">
+                    <div class="stmt-company-name">RST MARKETING</div>
+                    <div class="stmt-company-addr">Ph: 8123034999</div>
+                </div>
+                <div class="stmt-title">STATEMENT OF ACCOUNT</div>
+                <div class="stmt-buyer-row">
+                    <div><strong>Party:</strong> ${buyer.name}</div>
+                    <div><strong>Date:</strong> ${today}</div>
+                </div>
+                <table class="stmt-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Bill No.</th>
+                            <th class="right">Amount (₹)</th>
+                            <th class="right">Received (₹)</th>
+                            <th class="right">Balance (₹)</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2"><strong>TOTAL</strong></td>
+                            <td class="right"><strong>${fmtNum(buyer.totalBilled)}</strong></td>
+                            <td class="right"><strong>${fmtNum(buyer.totalReceived)}</strong></td>
+                            <td class="right">${isPending ? '<strong style="color:#b45309;">' + fmtNum(buyer.totalPending) + '</strong>' : '<strong>0</strong>'}</td>
+                            <td>${isPending ? '⚠ Pending: ₹' + fmtNum(buyer.totalPending) : '✓ Clear'}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div class="stmt-sign-row">
+                    <div>Authorised Signatory</div>
+                </div>
+            `;
+
+            document.getElementById('stmtContent').innerHTML = stmtHTML;
+            document.getElementById('stmtOverlay').classList.add('active');
+        }
+
+        function closeStatement() {
+            document.getElementById('stmtOverlay').classList.remove('active');
+        }
+
+        function doPrintStatement() {
+            window.print();
+        }
+
+        function fmtNum(val) {
+            if (!val && val !== 0) return '';
+            return parseFloat(val).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Close statement overlay on backdrop click
+        document.getElementById('stmtOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeStatement();
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        loadAll();
+        setupRealtime();
+
+        // ============================================================
+        // PENDING BILLS MODAL
+        // ============================================================
+        function openPendingBillsModal() {
+            const buyerMap = buildBuyerData();
+            const pendingBuyers = Object.values(buyerMap)
+                .filter(b => b.totalPending > 0.01)
+                .sort((a, b) => b.totalPending - a.totalPending);
+
+            const list = pendingBuyers.map(b => `
+                <div class="pb-party-row">
+                    <div class="pb-party-name">${escapeHtmlPB(b.name)}</div>
+                    <div class="pb-party-badge">⚠ ${b.bills.length} bill${b.bills.length !== 1 ? 's' : ''} &nbsp;·&nbsp; ₹${formatCurrency(b.totalPending)}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('pbModalBody').innerHTML = pendingBuyers.length
+                ? list
+                : '<div style="text-align:center;padding:32px;color:#52525b;">🎉 No pending bills!</div>';
+
+            document.getElementById('pbModalOverlay').classList.add('active');
+        }
+
+        function closePendingBillsModal() {
+            document.getElementById('pbModalOverlay').classList.remove('active');
+        }
+
+        function escapeHtmlPB(str) {
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+
+        document.getElementById('pbModalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closePendingBillsModal();
+        });
+    </script>
+</body>
+
+</html>

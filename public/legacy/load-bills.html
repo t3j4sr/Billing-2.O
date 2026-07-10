@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load Bills — RST Marketing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap">
+    <link rel="stylesheet" href="theme.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #F6F5FB;
+            color: #1B1730;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ---- Ambient background ---- */
+        .bg-glows {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.12;
+        }
+
+        .glow-1 {
+            width: 600px;
+            height: 600px;
+            background: #6C63FF;
+            top: -150px;
+            left: -100px;
+        }
+
+        .glow-2 {
+            width: 500px;
+            height: 500px;
+            background: #6C63FF;
+            bottom: -120px;
+            right: -80px;
+            opacity: 0.07;
+        }
+
+        .glow-3 {
+            width: 400px;
+            height: 400px;
+            background: #6C63FF;
+            top: 40%;
+            left: 50%;
+            opacity: 0.04;
+        }
+
+        /* ---- Layout ---- */
+        .shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 24px 80px;
+        }
+
+        /* ---- Top Bar ---- */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 48px;
+        }
+
+        /* ── Phone Nav Bar ── */
+        .phone-nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 200;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            background: rgba(244,237,228,0.92);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(108, 99, 255, 0.12);
+            box-shadow: 0 1px 0 rgba(108, 99, 255, 0.05);
+        }
+        .nav-back-btn { display: inline-flex; align-items: center; gap: 4px; color: #6C63FF; font-size: 0.88rem; font-weight: 600; cursor: pointer; background: none; border: none; font-family: inherit; padding: 8px 10px; border-radius: 10px; transition: all 0.18s; min-width: 72px; }
+        .nav-back-btn:hover { background: rgba(108, 99, 255, 0.10); color: #B55C36; }
+        .nav-back-btn:active { transform: scale(0.95); }
+        .nav-back-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+        .nav-title { font-size: 0.93rem; font-weight: 700; color: #1B1730; letter-spacing: -0.02em; text-align: center; flex: 1; }
+        .nav-action-btn { display: inline-flex; align-items: center; gap: 5px; color: #6C63FF; font-size: 0.8rem; font-weight: 600; cursor: pointer; background: rgba(108, 99, 255, 0.10); border: 1px solid rgba(108, 99, 255, 0.28); font-family: inherit; padding: 6px 12px; border-radius: 10px; transition: all 0.18s; text-decoration: none; min-width: 72px; justify-content: flex-end; }
+        .nav-action-btn:hover { background: rgba(108, 99, 255, 0.18); color: #B55C36; }
+
+        /* ---- Search Bar ---- */
+        .search-bar {
+            margin-bottom: 40px;
+        }
+
+        .search-bar input { width: 100%; padding: 18px 24px; font-size: 1.1rem; font-family: inherit; font-weight: 500; color: #1B1730; background: rgba(255,255,255,0.70); border: 2px solid rgba(108, 99, 255, 0.18); border-radius: 16px; outline: none; transition: all 0.3s; }
+
+        .search-bar input:focus { border-color: rgba(108, 99, 255, 0.5); background: rgba(255,255,255,0.85); box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.12); }
+        .search-bar input::placeholder { color: #B09880; }
+
+        /* ---- Stats Row ---- */
+        .stats-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: rgba(255,255,255,0.55); border: 1px solid rgba(108, 99, 255, 0.12); border-radius: 50px; font-size: 0.9rem; color: #8A6B52; }
+        .stat-chip strong { color: #1B1730; font-weight: 700; }
+
+        .stat-chip.clickable {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .stat-chip.clickable:hover {
+            border-color: rgba(99, 102, 241, 0.5);
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.15);
+        }
+
+        .stat-chip.clickable.chip-buyers:hover {
+            border-color: rgba(16, 185, 129, 0.5);
+            background: rgba(16, 185, 129, 0.1);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.15);
+        }
+
+        .stat-chip.clickable.chip-revenue:hover {
+            border-color: rgba(234, 179, 8, 0.5);
+            background: rgba(234, 179, 8, 0.1);
+            box-shadow: 0 4px 20px rgba(234, 179, 8, 0.15);
+        }
+
+        .stat-chip.clickable.chip-all-bills:hover {
+            border-color: rgba(99, 102, 241, 0.5);
+            background: rgba(99, 102, 241, 0.1);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.15);
+        }
+
+        .stat-chip.clickable:active {
+            transform: translateY(0);
+        }
+
+        /* ---- Revenue Modal ---- */
+        .analytics-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .analytics-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .analytics-modal { background: #FFFFFF; border: 1px solid rgba(108, 99, 255, 0.12); border-radius: 24px; width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto; padding: 36px; animation: slideUp 0.35s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 25px 80px rgba(30, 20, 60, 0.14); color: #1B1730; }
+
+        .analytics-modal::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .analytics-modal::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .modal-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+
+        .modal-title.revenue {
+            background: linear-gradient(135deg, #eab308, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-title.bills {
+            background: linear-gradient(135deg, #6366f1, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-title.buyers {
+            background: linear-gradient(135deg, #10b981, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-close { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(108, 99, 255, 0.12); background: rgba(108, 99, 255, 0.05); color: #8A6B52; font-size: 1.2rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        .modal-close:hover { background: rgba(108, 99, 255, 0.10); border-color: rgba(108, 99, 255, 0.30); color: #6C63FF; transform: none; }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card { background: rgba(255,255,255,0.50); border: 1px solid rgba(108, 99, 255, 0.09); border-radius: 16px; padding: 20px; text-align: center; }
+        .stat-card .stat-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #8A6B52; margin-bottom: 8px; }
+        .stat-card .stat-value { font-size: 1.25rem; font-weight: 800; color: #1B1730; }
+        .stat-card .stat-value.green { color: #3D7A57; }
+        .stat-card .stat-value.yellow { color: #6C63FF; }
+        .stat-card .stat-value.blue { color: #5B6FA8; }
+        .stat-card .stat-value.red { color: #B94040; }
+
+        /* Section Title */
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #a1a1aa;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Monthly Bars */
+        .month-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .month-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .month-label {
+            width: 80px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #a1a1aa;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .month-bar-bg {
+            flex: 1;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .month-bar-fill {
+            height: 100%;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            min-width: fit-content;
+        }
+
+        .month-bar-fill .bar-amount {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .month-bills-count {
+            width: 60px;
+            font-size: 0.8rem;
+            color: #52525b;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        /* Top Buyers */
+        .top-buyer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .top-buyer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .top-buyer-rank {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .top-buyer-rank.r1 {
+            background: rgba(234, 179, 8, 0.2);
+            color: #eab308;
+        }
+
+        .top-buyer-rank.r2 {
+            background: rgba(161, 161, 170, 0.2);
+            color: #a1a1aa;
+        }
+
+        .top-buyer-rank.r3 {
+            background: rgba(180, 83, 9, 0.2);
+            color: #d97706;
+        }
+
+        .top-buyer-name { font-size: 0.9rem; font-weight: 600; color: #1B1730; flex: 1; }
+        .top-buyer-amount { font-size: 0.9rem; font-weight: 700; color: #3D7A57; }
+
+        @media (max-width: 640px) {
+            .revenue-modal {
+                padding: 24px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .month-label {
+                width: 50px;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* ---- Loading / Error ---- */
+        .state-msg {
+            text-align: center;
+            padding: 80px 20px;
+            font-size: 1.15rem;
+            color: #71717a;
+        }
+
+        .state-msg.error {
+            color: #ef4444;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(99, 102, 241, 0.2);
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ---- View Toggle ---- */
+        .view-toggle {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: auto;
+        }
+
+        .view-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+            color: #52525b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .view-btn:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: #a1a1aa;
+        }
+
+        .view-btn.active {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #10b981;
+        }
+
+        /* ---- Buyer Grid ---- */
+        .buyer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .buyer-grid.hidden { display: none !important; }
+
+        .buyer-card { position: relative; background: #FFFFFF; border: 1px solid rgba(108, 99, 255, 0.09); border-radius: 20px; padding: 28px; cursor: pointer; transition: all 0.35s cubic-bezier(0.4,0,0.2,1); overflow: hidden; }
+
+        .buyer-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.06), rgba(59, 130, 246, 0.06));
+            opacity: 0;
+            transition: opacity 0.35s;
+        }
+
+        .buyer-card:hover { transform: translateY(-6px); border-color: rgba(108, 99, 255, 0.35); box-shadow: 0 12px 40px rgba(108, 99, 255, 0.12); }
+
+        .buyer-card:hover::before {
+            opacity: 1;
+        }
+
+        .buyer-card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .folder-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 2px 8px rgba(16, 185, 129, 0.3));
+        }
+
+        .buyer-card h3 { font-size: 1.15rem; font-weight: 700; color: #1B1730; margin-bottom: 8px; line-height: 1.35; }
+        .buyer-card .bill-count { font-size: 0.85rem; color: #8A6B52; font-weight: 500; }
+        .buyer-card .bill-count strong { color: #6C63FF; font-weight: 700; }
+        .buyer-card .latest-date { font-size: 0.8rem; color: #B09880; margin-top: 6px; }
+
+        /* ---- List View ---- */
+        .buyer-list { display: flex; flex-direction: column; background: rgba(255,255,255,0.40); border: 1px solid rgba(108, 99, 255, 0.09); border-radius: 16px; overflow: hidden; }
+
+        .buyer-list.hidden { display: none !important; }
+
+        .buyer-list-header { display: grid; grid-template-columns: 2fr 1fr 80px 140px; padding: 12px 20px; background: rgba(108, 99, 255, 0.07); border-bottom: 1px solid rgba(108, 99, 255, 0.07); user-select: none; }
+        .buyer-list-header span { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #8A6B52; }
+
+        .buyer-list-row { display: grid; grid-template-columns: 2fr 1fr 80px 140px; padding: 14px 20px; align-items: center; cursor: pointer; border-bottom: 1px solid rgba(108, 99, 255, 0.08); transition: background 0.18s; }
+        .buyer-list-row:last-child { border-bottom: none; }
+        .buyer-list-row:hover { background: rgba(108, 99, 255, 0.06); }
+        .buyer-list-name { display: flex; align-items: center; gap: 12px; font-size: 0.95rem; font-weight: 600; color: #1B1730; }
+        .buyer-list-name .list-folder-icon { font-size: 1.3rem; flex-shrink: 0; }
+        .buyer-list-date { font-size: 0.85rem; color: #8A6B52; }
+        .buyer-list-count { font-size: 0.85rem; font-weight: 700; color: #6C63FF; }
+        .buyer-list-revenue { font-size: 0.88rem; font-weight: 700; color: #5B6FA8; text-align: right; }
+
+        @media (max-width: 640px) {
+            .buyer-list-header {
+                grid-template-columns: 1fr 60px;
+                padding: 10px 14px;
+            }
+            .buyer-list-row {
+                grid-template-columns: 1fr 60px;
+                padding: 12px 14px;
+            }
+            .buyer-list-date,
+            .buyer-list-revenue { display: none; }
+            .buyer-list-name { font-size: 0.88rem; gap: 8px; }
+        }
+
+        /* ---- Bill Detail View (replaces grid) ---- */
+        .bills-view {
+            display: none;
+        }
+
+        .bills-view.active {
+            display: block;
+        }
+
+        .bills-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .btn-back-folder { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; color: #8A6B52; font-size: 0.9rem; font-weight: 600; background: rgba(108, 99, 255, 0.08); border: 1px solid rgba(108, 99, 255, 0.18); border-radius: 10px; cursor: pointer; transition: all 0.25s; }
+        .btn-back-folder:hover { color: #1B1730; border-color: rgba(108, 99, 255, 0.35); background: rgba(108, 99, 255, 0.08); transform: none; }
+        .buyer-heading { font-size: 1.5rem; font-weight: 800; color: #6C63FF; }
+
+        .buyer-revenue-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .buyer-revenue-badge .rev-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #059669;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ---- Bill Table ---- */
+        .bill-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .bill-table thead th { text-align: left; padding: 14px 18px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #8A6B52; border-bottom: 1px solid rgba(108, 99, 255, 0.07); background: rgba(108, 99, 255, 0.05); }
+        .bill-table tbody tr { cursor: pointer; transition: all 0.2s; }
+        .bill-table tbody tr:hover { background: rgba(108, 99, 255, 0.06); }
+        .bill-table tbody td { padding: 16px 18px; border-bottom: 1px solid rgba(108, 99, 255, 0.08); color: #1B1730; }
+        .bill-number-cell { font-weight: 700; color: #6C63FF !important; font-size: 1.05rem; }
+        .bill-total-cell { font-weight: 700; color: #3D7A57 !important; }
+        .bill-date-cell { color: #8A6B52 !important; font-size: 0.9rem; }
+        .bill-table-wrapper { background: rgba(255,255,255,0.40); border: 1px solid rgba(108, 99, 255, 0.08); border-radius: 16px; overflow: hidden; }
+
+        /* ---- Responsive ---- */
+        @media (max-width: 640px) {
+            .shell {
+                padding: 72px 12px 60px;
+            }
+
+            .page-title {
+                font-size: 1.4rem;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .buyer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bills-header {
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+
+            .buyer-heading {
+                font-size: 1.15rem;
+            }
+
+            .buyer-revenue-badge {
+                margin-left: 0;
+                width: 100%;
+                justify-content: center;
+                font-size: 0.9rem;
+                padding: 8px 14px;
+            }
+
+            #mergeBuyerBtn {
+                width: 100% !important;
+                justify-content: center !important;
+                margin-left: 0 !important;
+            }
+
+            .bill-table thead th,
+            .bill-table tbody td {
+                padding: 10px 10px;
+                font-size: 0.82rem;
+            }
+
+            .bill-table-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .search-bar input {
+                padding: 14px 16px;
+                font-size: 0.95rem;
+            }
+
+            .stat-chip {
+                padding: 8px 14px;
+                font-size: 0.82rem;
+            }
+
+            .stats-row {
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+        }
+        /* ---- Quick Pay Button ---- */
+        .quick-pay-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            font-family: inherit;
+            line-height: 1;
+        }
+        .quick-pay-btn:hover {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: rgba(16, 185, 129, 0.6);
+            transform: scale(1.1);
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+        }
+        /* ---- Quick Pay Modal ---- */
+        .qp-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .qp-overlay.active { display: flex; animation: fadeInQP 0.2s ease; }
+        @keyframes fadeInQP { from { opacity: 0; } to { opacity: 1; } }
+        .qp-card {
+            background: #111113;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            padding: 32px;
+            animation: slideUpQP 0.3s cubic-bezier(0.16,1,0.3,1);
+            box-shadow: 0 25px 80px rgba(0,0,0,0.6);
+        }
+        @keyframes slideUpQP {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .qp-title { font-size: 1.15rem; font-weight: 800; background: linear-gradient(135deg, #10b981, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 4px; }
+        .qp-bill-info { font-size: 0.85rem; color: #71717a; font-weight: 500; margin-bottom: 24px; }
+        .qp-field { margin-bottom: 20px; }
+        .qp-field label { display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #71717a; margin-bottom: 8px; }
+        .qp-field input {
+            width: 100%; padding: 13px 16px;
+            font-size: 1rem; font-family: inherit; font-weight: 600;
+            color: #fafafa;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.25s;
+        }
+        .qp-field input:focus { border-color: rgba(16,185,129,0.5); background: rgba(255,255,255,0.07); box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
+        .qp-actions { display: flex; gap: 10px; }
+        .qp-btn-cancel {
+            flex: 1; padding: 13px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.04);
+            color: #a1a1aa; font-size: 0.9rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s; font-family: inherit;
+        }
+        .qp-btn-cancel:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .qp-btn-confirm {
+            flex: 2; padding: 13px; border-radius: 12px; border: none;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff; font-size: 0.9rem; font-weight: 700;
+            cursor: pointer; transition: all 0.2s; font-family: inherit;
+            box-shadow: 0 4px 16px rgba(16,185,129,0.35);
+        }
+        .qp-btn-confirm:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(16,185,129,0.5); }
+        .qp-btn-confirm:disabled { background: #3f3f46; color: #71717a; cursor: not-allowed; transform: none; box-shadow: none; }
+    </style>
+    <script src="supabase-config.js"></script>
+</head>
+
+<body>
+
+    <div class="bg-glows">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <nav class="phone-nav">
+        <button class="nav-back-btn" id="navBackBtn" onclick="goBack()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            Back
+        </button>
+        <div class="nav-title" id="navTitle">Saved Bills</div>
+        <a href="payments.html" class="nav-action-btn">Payments</a>
+    </nav>
+
+    <div class="shell">
+        <!-- Search Bar -->
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search by buyer name or bill number...">
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row" id="statsRow" style="display:none;">
+            <div class="stat-chip clickable chip-all-bills" onclick="showAllBills()" title="View and search all bills">
+                <strong>All Bills</strong>
+            </div>
+            <div class="stat-chip clickable chip-buyers" onclick="openBuyersModal()" title="Click for buyer analytics">
+                Buyers: <strong id="statBuyers">0</strong></div>
+            <!-- View Toggle -->
+            <div class="view-toggle">
+                <button class="view-btn" id="btnListView" onclick="setView('list')" title="List view">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="12" width="14" height="2" rx="1"/></svg>
+                </button>
+                <button class="view-btn" id="btnGridView" onclick="setView('grid')" title="Grid view">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div id="contentArea">
+            <div class="state-msg" id="loadingMsg">
+                <div class="spinner"></div>
+                <br>Loading bills from database…
+            </div>
+        </div>
+
+        <!-- Buyer Grid (folders) -->
+        <div id="buyerGrid" class="buyer-grid hidden"></div>
+        <!-- Buyer List View -->
+        <div id="buyerList" class="buyer-list hidden"></div>
+
+        <!-- Bills Detail View (table) -->
+        <div id="billsView" class="bills-view">
+            <div class="bills-header">
+                <button class="btn-back-folder" onclick="showBuyerGrid()">← All Buyers</button>
+                <div class="buyer-heading" id="selectedBuyerName"></div>
+                <div class="buyer-revenue-badge" id="buyerRevenueBadge" style="display:none;">
+                    <span class="rev-label">Total Purchased</span>
+                    <span id="buyerTotalRevenue">₹0</span>
+                </div>
+                <button id="mergeBuyerBtn" onclick="openMergeModal()"
+                    style="display:none; margin-left:12px; padding:10px 16px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); border-radius:10px; color:#f87171; font-size:0.85rem; font-weight:600; cursor:pointer; transition:all 0.2s; font-family:inherit;"
+                    onmouseover="this.style.background='rgba(239,68,68,0.22)'"
+                    onmouseout="this.style.background='rgba(239,68,68,0.12)'">Merge Buyer</button>
+            </div>
+            <div class="bill-table-wrapper">
+                <table class="bill-table">
+                    <thead id="billsTableHeader">
+                        <tr>
+                            <th>Bill #</th>
+                            <th>Date</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="billsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Analytics Modal -->
+    <div class="analytics-overlay" id="analyticsOverlay" onclick="if(event.target===this)closeAnalyticsModal()">
+        <div class="analytics-modal">
+            <div class="modal-header">
+                <div class="modal-title" id="analyticsModalTitle"></div>
+                <button class="modal-close" onclick="closeAnalyticsModal()">✕</button>
+            </div>
+            <div id="analyticsModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Quick Pay Modal -->
+    <div class="qp-overlay" id="qpOverlay">
+        <div class="qp-card">
+            <div class="qp-title">Mark as Paid</div>
+            <div class="qp-bill-info" id="qpBillInfo"></div>
+            <div class="qp-field">
+                <label>Date of Payment</label>
+                <input type="date" id="qpDate">
+            </div>
+            <div class="qp-actions">
+                <button class="qp-btn-cancel" onclick="closeQPModal()">Cancel</button>
+                <button class="qp-btn-confirm" id="qpConfirmBtn" onclick="confirmMarkPaid()">Confirm Paid</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Merge Buyer Modal -->
+    <div class="qp-overlay" id="mergeOverlay">
+        <div class="qp-card" style="max-width:480px;">
+            <div class="qp-title" style="background:linear-gradient(135deg,#ef4444,#f87171);">🔀 Merge Buyer</div>
+            <div class="qp-bill-info" id="mergeBillInfo"></div>
+            <div class="qp-field">
+                <label>Merge INTO this buyer name</label>
+                <input type="text" id="mergeTargetInput" placeholder="Type canonical buyer name…" autocomplete="off" list="mergeTargetList">
+                <datalist id="mergeTargetList"></datalist>
+                <div style="font-size:0.78rem;color:#52525b;margin-top:6px;">All bills from the current buyer will be reassigned to this name in the database.</div>
+            </div>
+            <div class="qp-actions">
+                <button class="qp-btn-cancel" onclick="closeMergeModal()">Cancel</button>
+                <button class="qp-btn-confirm" id="mergeConfirmBtn" onclick="confirmMerge()"
+                    style="background:linear-gradient(135deg,#ef4444,#dc2626); box-shadow:0 4px 16px rgba(239,68,68,0.35);">🔀 Merge</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="supabase-config.js"></script>
+
+    <script>
+        // ---- Global state ----
+        let allBills = [];
+        let allPayments = [];
+        let groupedBills = {}; // { buyerName: [bills] }
+        let currentOpenBuyer = null; // tracks which buyer folder is open
+
+        // Supabase client for quick-pay
+        const SUPABASE_URL_LB = 'https://isdpneifouaejywcrpee.supabase.co';
+        const SUPABASE_ANON_KEY_LB = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzZHBuZWlmb3VhZWp5d2NycGVlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2Nzc1MDQsImV4cCI6MjA5OTI1MzUwNH0.26X9t34GuJUrZl6FctG-pKOOVYl7osp65iS-cBhfupU';
+        const sbLB = window.supabase.createClient(SUPABASE_URL_LB, SUPABASE_ANON_KEY_LB);
+
+        // Quick-pay state
+        let qpBillData = null; // { billNumber, buyerName, amount }
+
+        // ---- Init ----
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                window.getSupabaseClient();
+                await fetchAllBills();
+            } catch (err) {
+                showError('Failed to connect to database: ' + err.message);
+            }
+        });
+
+        // ---- Navigation: handle back button / swipe ----
+        function goBack() {
+            const billsView = document.getElementById('billsView');
+            if (billsView && billsView.classList.contains('active')) {
+                // In buyer detail — go back to buyer list
+                history.back();
+            } else {
+                // On buyer list — go to previous page (home)
+                history.back();
+            }
+        }
+
+
+
+        // ---- Intercept popstate to close buyer detail view ----
+        window.addEventListener('popstate', function(e) {
+            const billsView = document.getElementById('billsView');
+            if (billsView && billsView.classList.contains('active')) {
+                // Close buyer detail without further navigation
+                billsView.classList.remove('active');
+                document.getElementById('buyerGrid').classList.remove('hidden');
+                document.getElementById('buyerList').classList.remove('hidden');
+                document.getElementById('buyerRevenueBadge').style.display = 'none';
+                const mergeBtn = document.getElementById('mergeBuyerBtn');
+                if (mergeBtn) mergeBtn.style.display = 'none';
+                document.getElementById('navTitle').textContent = 'Saved Bills';
+            }
+        });
+
+        // Push initial state on load
+        window.addEventListener('load', () => {
+            history.replaceState({ view: 'list' }, '');
+        });
+
+        // ---- Fetch all bills ----
+        async function fetchAllBills() {
+            try {
+                const supabase = window.getSupabaseClient();
+                const [billsRes, paymentsRes] = await Promise.all([
+                    supabase.from('bills').select('*').not('items', 'eq', '[]').order('created_at', { ascending: false }),
+                    supabase.from('payments').select('*')
+                ]);
+
+                if (billsRes.error) throw billsRes.error;
+                if (paymentsRes.error) throw paymentsRes.error;
+
+                allBills = billsRes.data || [];
+                allPayments = paymentsRes.data || [];
+                groupBills();
+                renderStats();
+                renderBuyerGrid();
+            } catch (err) {
+                showError('Error loading bills: ' + err.message);
+            }
+        }
+
+        // ---- Group by buyer_name (normalized) ----
+        function groupBills() {
+            groupedBills = {};
+            allBills.forEach(bill => {
+                const name = (bill.buyer_name || 'Unknown Buyer').replace(/\s+/g, ' ').trim();
+                if (!groupedBills[name]) groupedBills[name] = [];
+                groupedBills[name].push(bill);
+            });
+        }
+
+        // ---- View state ----
+        let currentView = 'list'; // default: list
+
+        function setView(view) {
+            currentView = view;
+            document.getElementById('btnListView').classList.toggle('active', view === 'list');
+            document.getElementById('btnGridView').classList.toggle('active', view === 'grid');
+            renderBuyerGrid();
+        }
+
+        // ---- Render stats ----
+        function renderStats() {
+            document.getElementById('statBuyers').textContent = Object.keys(groupedBills).length;
+            document.getElementById('statsRow').style.display = 'flex';
+            // Apply default view toggle state
+            document.getElementById('btnListView').classList.add('active');
+            document.getElementById('btnGridView').classList.remove('active');
+        }
+
+        // ---- Render buyer grid ----
+        function renderBuyerGrid(filter = '') {
+            document.getElementById('loadingMsg').style.display = 'none';
+            document.getElementById('billsView').classList.remove('active');
+
+            const grid = document.getElementById('buyerGrid');
+            const list = document.getElementById('buyerList');
+
+            // Clear any lingering inline styles before toggling classes
+            grid.style.display = '';
+            list.style.display = '';
+
+            // Show/hide based on view
+            if (currentView === 'grid') {
+                grid.classList.remove('hidden');
+                list.classList.add('hidden');
+            } else {
+                grid.classList.add('hidden');
+                list.classList.remove('hidden');
+            }
+
+            grid.innerHTML = '';
+            list.innerHTML = '';
+
+            const lowerFilter = filter.toLowerCase();
+            const sortedBuyers = Object.keys(groupedBills).sort((a, b) => a.localeCompare(b));
+            let matchCount = 0;
+
+            // List header
+            list.innerHTML = `
+                <div class="buyer-list-header">
+                    <span>Name</span>
+                    <span>Latest Bill</span>
+                    <span>Bills</span>
+                    <span style="text-align:right">Total Revenue</span>
+                </div>
+            `;
+
+            sortedBuyers.forEach(buyerName => {
+                const bills = groupedBills[buyerName];
+
+                if (lowerFilter) {
+                    const nameMatch = buyerName.toLowerCase().includes(lowerFilter);
+                    const billMatch = bills.some(b => String(b.bill_number).includes(lowerFilter));
+                    if (!nameMatch && !billMatch) return;
+                }
+
+                matchCount++;
+
+                const latestDate = bills.reduce((latest, b) => {
+                    const d = b.invoice_date || b.created_at;
+                    return d > latest ? d : latest;
+                }, '');
+
+                const totalRevenue = bills.reduce((sum, b) => sum + (parseFloat(b.total) || 0), 0);
+                const fmtRev = '₹' + totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+
+                // --- Grid card ---
+                const card = document.createElement('div');
+                card.className = 'buyer-card';
+                card.onclick = () => showBuyerBills(buyerName);
+                card.innerHTML = `
+                    <div class="buyer-card-content">
+                        <div class="folder-icon"></div>
+                        <h3>${escapeHtml(buyerName)}</h3>
+                        <div class="bill-count"><strong>${bills.length}</strong> bill${bills.length !== 1 ? 's' : ''}</div>
+                        ${latestDate ? `<div class="latest-date">Latest: ${formatDate(latestDate)}</div>` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+
+                // --- List row ---
+                const row = document.createElement('div');
+                row.className = 'buyer-list-row';
+                row.onclick = () => showBuyerBills(buyerName);
+                row.innerHTML = `
+                    <div class="buyer-list-name">
+                        <span class="list-folder-icon"></span>
+                        ${escapeHtml(buyerName)}
+                    </div>
+                    <div class="buyer-list-date">${latestDate ? formatDate(latestDate) : '—'}</div>
+                    <div class="buyer-list-count">${bills.length}</div>
+                    <div class="buyer-list-revenue">${fmtRev}</div>
+                `;
+                list.appendChild(row);
+            });
+
+            if (matchCount === 0) {
+                const empty = `<div class="state-msg">No buyers match "${escapeHtml(filter)}"</div>`;
+                grid.innerHTML = `<div style="grid-column:1/-1">${empty}</div>`;
+                list.innerHTML += empty;
+            }
+        }
+
+        // ---- Show bills for a specific buyer ----
+        function showBuyerBills(buyerName) {
+            currentOpenBuyer = buyerName;
+            // Push a history state so swipe/back closes this detail view
+            history.pushState({ view: 'buyer', buyer: buyerName }, '');
+            // Update nav title
+            document.getElementById('navTitle').textContent = buyerName.length > 22 ? buyerName.substring(0, 20) + '…' : buyerName;
+            // Show merge button
+            const mergeBtn = document.getElementById('mergeBuyerBtn');
+            if (mergeBtn) mergeBtn.style.display = 'inline-flex';
+            // Hide both view containers (use class, not inline style)
+            document.getElementById('buyerGrid').classList.add('hidden');
+            document.getElementById('buyerList').classList.add('hidden');
+            const view = document.getElementById('billsView');
+            view.classList.add('active');
+
+            document.getElementById('selectedBuyerName').textContent = buyerName;
+
+            const bills = groupedBills[buyerName] || [];
+
+            // Calculate and show total revenue
+            const totalRevenue = bills.reduce((sum, b) => sum + (parseFloat(b.total) || 0), 0);
+            const badge = document.getElementById('buyerRevenueBadge');
+            document.getElementById('buyerTotalRevenue').textContent = '₹' + totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+            badge.style.display = 'inline-flex';
+
+
+            const thead = document.getElementById('billsTableHeader');
+            thead.innerHTML = `
+                <tr>
+                    <th>Bill #</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th style="width:48px; text-align:center;">Pay</th>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('billsTableBody');
+            tbody.innerHTML = '';
+
+            // Reconcile payments for this buyer to determine which bills are paid
+            const normBuyer = buyerName.toLowerCase().replace(/\s+/g, ' ').trim();
+            const buyerPayments = allPayments.filter(p => {
+                const name = (p.buyer_name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                return name === normBuyer;
+            });
+
+            const billRemaining = {};
+            bills.forEach(b => {
+                billRemaining[b.bill_number] = parseFloat(b.total) || 0;
+            });
+
+            let generalPaymentTotal = 0;
+            buyerPayments.forEach(p => {
+                const notes = p.notes || '';
+                const match = notes.match(/Bill\s*#\s*(\d+)/i);
+                if (match) {
+                    const billNum = parseInt(match[1]);
+                    if (billRemaining[billNum] !== undefined) {
+                        billRemaining[billNum] = Math.max(0, billRemaining[billNum] - parseFloat(p.amount_received));
+                        return;
+                    }
+                }
+                generalPaymentTotal += parseFloat(p.amount_received) || 0;
+            });
+
+            // Allocate general payments chronologically (oldest first)
+            const sortedBillsForAllocation = [...bills].sort((a, b) => {
+                const da = a.invoice_date || a.created_at || '';
+                const db = b.invoice_date || b.created_at || '';
+                if (da === db) return (a.bill_number || 0) - (b.bill_number || 0);
+                return da.localeCompare(db);
+            });
+
+            sortedBillsForAllocation.forEach(b => {
+                if (billRemaining[b.bill_number] > 0 && generalPaymentTotal > 0) {
+                    const allocated = Math.min(billRemaining[b.bill_number], generalPaymentTotal);
+                    billRemaining[b.bill_number] -= allocated;
+                    generalPaymentTotal -= allocated;
+                }
+            });
+
+            // Sort bills by bill_number descending
+            bills.sort((a, b) => (b.bill_number || 0) - (a.bill_number || 0));
+
+            bills.forEach(bill => {
+                const tr = document.createElement('tr');
+
+                const itemCount = Array.isArray(bill.items) ? bill.items.length : 0;
+                const total = parseFloat(bill.total) || 0;
+
+                // Build item names string
+                let itemNames = '';
+                if (Array.isArray(bill.items) && bill.items.length > 0) {
+                    itemNames = bill.items
+                        .map(item => {
+                            const name = item.desc || item.description || item.name || item.item_name || '';
+                            const qty = item.qty || item.quantity || '';
+                            return name ? `${name} (${qty})` : '';
+                        })
+                        .filter(n => n)
+                        .join(', ');
+                }
+                const itemDisplay = itemNames || `${itemCount} item${itemCount !== 1 ? 's' : ''}`;
+                const safebuyer = buyerName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                const isPaid = billRemaining[bill.bill_number] <= 0.01;
+                const payActionHtml = isPaid
+                    ? `<span class="paid-check" title="Paid" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(16,185,129,0.15); color: #10b981; font-size: 0.95rem; font-weight: 800; cursor: default; user-select: none;">✓</span>`
+                    : `<button class="quick-pay-btn" title="Mark as Paid" onclick="openQPModal(event, ${bill.bill_number}, '${safebuyer}', ${total})">+</button>`;
+
+                tr.innerHTML = `
+                    <td class="bill-number-cell">#${bill.bill_number}</td>
+                    <td class="bill-date-cell">${formatDate(bill.invoice_date || bill.created_at)}</td>
+                    <td>${escapeHtml(itemDisplay)}</td>
+                    <td class="bill-total-cell">₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                    <td style="text-align:center; padding:8px;" onclick="event.stopPropagation()">
+                        ${payActionHtml}
+                    </td>
+                `;
+                tr.onclick = () => loadBill(bill.bill_number);
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ---- Show all bills across all buyers ----
+        function showAllBills() {
+            document.getElementById('buyerGrid').classList.add('hidden');
+            document.getElementById('buyerList').classList.add('hidden');
+            const view = document.getElementById('billsView');
+            view.classList.add('active');
+
+            document.getElementById('selectedBuyerName').textContent = 'All Saved Bills';
+
+            // Header for All Bills
+            const thead = document.getElementById('billsTableHeader');
+            thead.innerHTML = `
+                <tr>
+                    <th>Bill #</th>
+                    <th>Date</th>
+                    <th>Buyer Name</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('billsTableBody');
+            tbody.innerHTML = '';
+
+            // Sort all bills by date/number descending
+            const sortedBills = [...allBills].sort((a, b) => (b.bill_number || 0) - (a.bill_number || 0));
+
+            sortedBills.forEach(bill => {
+                const tr = document.createElement('tr');
+                tr.onclick = () => loadBill(bill.bill_number);
+
+                const total = parseFloat(bill.total) || 0;
+
+                // Format items and quantities
+                let itemDisplay = '—';
+                if (Array.isArray(bill.items) && bill.items.length > 0) {
+                    itemDisplay = bill.items
+                        .map(item => {
+                            const name = item.desc || item.description || item.name || item.item_name || 'Item';
+                            const qty = item.qty || item.quantity || '0';
+                            return `${name} (${qty})`;
+                        })
+                        .join(', ');
+                }
+
+                tr.innerHTML = `
+                    <td class="bill-number-cell">#${bill.bill_number || '—'}</td>
+                    <td class="bill-date-cell">${formatDate(bill.invoice_date || bill.created_at)}</td>
+                    <td style="color:var(--text-color); font-weight:600;">${escapeHtml(bill.buyer_name || 'Unknown')}</td>
+                    <td style="font-size: 0.85rem; color:var(--text-muted); max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(itemDisplay)}">
+                        ${escapeHtml(itemDisplay)}
+                    </td>
+                    <td class="bill-total-cell">₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ---- Navigate back to buyer grid ----
+        function showBuyerGrid() {
+            currentOpenBuyer = null;
+            const mergeBtn = document.getElementById('mergeBuyerBtn');
+            if (mergeBtn) mergeBtn.style.display = 'none';
+            document.getElementById('billsView').classList.remove('active');
+            renderBuyerGrid();
+        }
+
+        // ---- Load bill in legacy generator ----
+        function loadBill(billNumber) {
+            window.location.href = '/legacy/index.html?loadBill=' + billNumber;
+        }
+
+        // ---- Analytics Modals ----
+        function openBillsModal() {
+            showAnalytics('bills', 'Bill Analytics');
+        }
+
+        function openBuyersModal() {
+            showAnalytics('buyers', 'Buyer Analytics');
+        }
+
+        function openRevenueModal() {
+            showAnalytics('revenue', 'Revenue Analytics');
+        }
+
+        function showAnalytics(type, title) {
+            const modal = document.getElementById('analyticsOverlay');
+            const titleEl = document.getElementById('analyticsModalTitle');
+            const bodyEl = document.getElementById('analyticsModalBody');
+
+            titleEl.textContent = title;
+            titleEl.className = 'modal-title ' + type;
+            bodyEl.innerHTML = buildAnalyticsContent(type);
+
+            modal.classList.add('active');
+
+            // Animate bars after render
+            requestAnimationFrame(() => {
+                bodyEl.querySelectorAll('.month-bar-fill').forEach(bar => {
+                    bar.style.width = bar.dataset.width;
+                });
+            });
+
+            // Scroll to relevant section if needed
+            if (type === 'bills') {
+                const section = bodyEl.querySelector('.section-title');
+                if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (type === 'buyers') {
+                const sections = bodyEl.querySelectorAll('.section-title');
+                if (sections.length > 1) sections[1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function closeAnalyticsModal() {
+            document.getElementById('analyticsOverlay').classList.remove('active');
+        }
+
+        function buildAnalyticsContent(type) {
+            if (allBills.length === 0) return '<div class="state-msg">No bills to analyze.</div>';
+
+            // Calculate monthly revenue
+            const monthlyData = {};
+            let totalRevenue = 0;
+            let minBill = Infinity, maxBill = 0;
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+            allBills.forEach(bill => {
+                const amount = parseFloat(bill.total) || 0;
+                totalRevenue += amount;
+                if (amount > 0) {
+                    minBill = Math.min(minBill, amount);
+                    maxBill = Math.max(maxBill, amount);
+                }
+                const dateStr = bill.invoice_date || bill.created_at;
+                if (dateStr) {
+                    const d = new Date(dateStr);
+                    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                    if (!monthlyData[key]) monthlyData[key] = { revenue: 0, bills: 0, month: d.getMonth(), year: d.getFullYear() };
+                    monthlyData[key].revenue += amount;
+                    monthlyData[key].bills += 1;
+                }
+            });
+
+            if (minBill === Infinity) minBill = 0;
+            const avgBill = allBills.length > 0 ? totalRevenue / allBills.length : 0;
+
+            // Sort months chronologically
+            const sortedMonths = Object.keys(monthlyData).sort();
+            const maxMonthRevenue = Math.max(...sortedMonths.map(k => monthlyData[k].revenue), 1);
+
+            // Top buyers by revenue
+            const buyerRevenue = {};
+            allBills.forEach(bill => {
+                const name = bill.buyer_name || 'Unknown';
+                buyerRevenue[name] = (buyerRevenue[name] || 0) + (parseFloat(bill.total) || 0);
+            });
+            const topBuyers = Object.entries(buyerRevenue)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            const fmt = (n) => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+
+            // Build HTML
+            let html = '';
+
+            // Stats cards
+            html += `<div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="stat-value green">${fmt(totalRevenue)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Bills</div>
+                    <div class="stat-value blue">${allBills.length}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Months</div>
+                    <div class="stat-value blue">${sortedMonths.length}</div>
+                </div>
+            </div>`;
+
+            // Monthly breakdown
+            html += `<div class="section-title">📅 Monthly Breakdown</div>`;
+            html += `<div class="month-list">`;
+            sortedMonths.forEach(key => {
+                const m = monthlyData[key];
+                const pct = (m.revenue / maxMonthRevenue * 100).toFixed(1);
+                const label = `${monthNames[m.month]} ${m.year}`;
+                html += `<div class="month-row">
+                    <div class="month-label">${label}</div>
+                    <div class="month-bar-bg">
+                        <div class="month-bar-fill" style="width:0%" data-width="${Math.max(pct, 8)}%">
+                            <span class="bar-amount">${fmt(m.revenue)}</span>
+                        </div>
+                    </div>
+                    <div class="month-bills-count">${m.bills} bill${m.bills !== 1 ? 's' : ''}</div>
+                </div>`;
+            });
+            html += `</div>`;
+
+            // Top buyers
+            if (topBuyers.length > 0) {
+                html += `<div class="section-title">🏆 Top Buyers</div>`;
+                html += `<div class="top-buyer-list">`;
+                topBuyers.forEach(([name, revenue], i) => {
+                    const rankClass = i < 3 ? `r${i + 1}` : '';
+                    html += `<div class="top-buyer-row">
+                        <div class="top-buyer-rank ${rankClass}">${i + 1}</div>
+                        <div class="top-buyer-name">${escapeHtml(name)}</div>
+                        <div class="top-buyer-amount">${fmt(revenue)}</div>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            return html;
+        }
+
+        // ---- Merge Buyer Modal ----
+        function openMergeModal() {
+            if (!currentOpenBuyer) return;
+            document.getElementById('mergeBillInfo').textContent =
+                `Merging: "${currentOpenBuyer}" (${(groupedBills[currentOpenBuyer] || []).length} bills)`;
+
+            // Populate datalist with existing buyer names (excluding current)
+            const dl = document.getElementById('mergeTargetList');
+            dl.innerHTML = '';
+            Object.keys(groupedBills)
+                .filter(n => n !== currentOpenBuyer)
+                .sort()
+                .forEach(name => {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    dl.appendChild(opt);
+                });
+
+            document.getElementById('mergeTargetInput').value = '';
+            const btn = document.getElementById('mergeConfirmBtn');
+            btn.disabled = false;
+            btn.textContent = 'Merge';
+            document.getElementById('mergeOverlay').style.display = 'flex';
+            setTimeout(() => document.getElementById('mergeTargetInput').focus(), 100);
+        }
+
+        function closeMergeModal() {
+            document.getElementById('mergeOverlay').style.display = '';
+        }
+
+        async function confirmMerge() {
+            const targetName = document.getElementById('mergeTargetInput').value.trim();
+            if (!targetName) {
+                alert('Please enter the canonical buyer name to merge into.');
+                return;
+            }
+            if (targetName === currentOpenBuyer) {
+                alert('Target name is the same as the current buyer. Nothing to do.');
+                return;
+            }
+            const billsToUpdate = (groupedBills[currentOpenBuyer] || []).map(b => b.id);
+            if (billsToUpdate.length === 0) {
+                alert('No bills to reassign.');
+                return;
+            }
+
+            const confirmed = confirm(
+                `Merge "${currentOpenBuyer}" into "${targetName}"?\n` +
+                `This will update ${billsToUpdate.length} bill(s) in the database.\n` +
+                `This action CANNOT be undone.`
+            );
+            if (!confirmed) return;
+
+            const btn = document.getElementById('mergeConfirmBtn');
+            btn.disabled = true;
+            btn.textContent = 'Merging…';
+
+            try {
+                // Update all bills in batches
+                const { error } = await sbLB
+                    .from('bills')
+                    .update({ buyer_name: targetName })
+                    .in('id', billsToUpdate);
+
+                if (error) throw error;
+
+                btn.textContent = 'Done!';
+                closeMergeModal();
+                // Reload data
+                allBills = [];
+                groupedBills = {};
+                currentOpenBuyer = null;
+                document.getElementById('mergeBuyerBtn').style.display = 'none';
+                await fetchAllBills();
+                showBuyerGrid();
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Merge';
+                alert('Error merging: ' + err.message);
+            }
+        }
+
+        // ---- Quick Pay Modal ----
+        function openQPModal(event, billNumber, buyerName, amount) {
+            event.stopPropagation();
+            qpBillData = { billNumber, buyerName, amount };
+
+            document.getElementById('qpBillInfo').textContent =
+                `Bill #${billNumber} · ${buyerName} · ₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+
+            // Default date to today
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            document.getElementById('qpDate').value = `${yyyy}-${mm}-${dd}`;
+
+            document.getElementById('qpConfirmBtn').disabled = false;
+            document.getElementById('qpConfirmBtn').textContent = 'Confirm Paid';
+            document.getElementById('qpOverlay').style.display = 'flex';
+            setTimeout(() => document.getElementById('qpDate').focus(), 100);
+        }
+
+        function closeQPModal() {
+            document.getElementById('qpOverlay').style.display = '';
+            qpBillData = null;
+        }
+
+        async function confirmMarkPaid() {
+            if (!qpBillData) return;
+
+            const dateVal = document.getElementById('qpDate').value;
+            if (!dateVal) {
+                alert('Please select a payment date.');
+                return;
+            }
+
+            const btn = document.getElementById('qpConfirmBtn');
+            btn.disabled = true;
+            btn.textContent = 'Saving…';
+
+            try {
+                const { error } = await sbLB
+                    .from('payments')
+                    .insert([{
+                        buyer_name: qpBillData.buyerName,
+                        amount_received: qpBillData.amount,
+                        date_received: dateVal,
+                        notes: `Bill #${qpBillData.billNumber}`
+                    }]);
+
+                if (error) throw error;
+
+                btn.textContent = 'Saved!';
+                setTimeout(async () => {
+                    closeQPModal();
+                    await fetchAllBills();
+                    if (currentOpenBuyer) {
+                        showBuyerBills(currentOpenBuyer);
+                    }
+                }, 800);
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Confirm Paid';
+                alert('Error saving payment: ' + err.message);
+            }
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAnalyticsModal();
+                closeQPModal();
+            }
+        });
+
+        // Close QP overlay when clicking backdrop
+        document.getElementById('qpOverlay').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('qpOverlay')) closeQPModal();
+        });
+
+        // ---- Search ----
+        document.getElementById('searchInput').addEventListener('input', function () {
+            const val = this.value.trim();
+            // If we're in the bills view and user is searching, go back to grid
+            if (document.getElementById('billsView').classList.contains('active')) {
+                showBuyerGrid();
+            }
+            renderBuyerGrid(val);
+        });
+
+        // ---- Helpers ----
+        function showError(msg) {
+            document.getElementById('loadingMsg').innerHTML = `<div class="state-msg error">Error: ${escapeHtml(msg)}</div>`;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '—';
+            try {
+                const d = new Date(dateStr);
+                return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+            } catch {
+                return dateStr;
+            }
+        }
+    </script>
+</body>
+
+</html>

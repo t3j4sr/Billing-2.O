@@ -1,0 +1,250 @@
+// Supabase Service Layer
+// All database operations for bill management
+
+/**
+ * Get the next available bill number
+ * @returns {Promise<number>} Next bill number
+ */
+async function getNextBillNumber() {
+    try {
+        const supabase = window.getSupabaseClient();
+
+        // Query for the maximum bill_number among regular bills (which must have items and positive numbers)
+        const { data, error } = await supabase
+            .from('bills')
+            .select('bill_number')
+            .gt('bill_number', 0)
+            .not('items', 'eq', '[]')
+            .order('bill_number', { ascending: false })
+            .limit(1);
+
+        if (error) {
+            console.error('Error fetching max bill number:', error);
+            return 1; // Default to 1 if error
+        }
+
+        // If no bills exist, start from 1
+        if (!data || data.length === 0) {
+            return 1;
+        }
+
+        // Return max + 1
+        return data[0].bill_number + 1;
+    } catch (error) {
+        console.error('Exception in getNextBillNumber:', error);
+        return 1;
+    }
+}
+
+/**
+ * Save a bill to the database
+ * @param {Object} billData - Bill data to save
+ * @returns {Promise<Object>} Result with success status and data/error
+ */
+async function saveBill(billData) {
+    try {
+        const supabase = window.getSupabaseClient();
+
+        // Prepare bill record
+        const billRecord = {
+            bill_number: parseInt(billData.billNumber),
+            invoice_no: billData.invoiceNo || null,  // formatted e.g. "21/26-27"
+            buyer_name: billData.buyerName,
+            buyer_address: billData.buyerAddress,
+            buyer_gstin: billData.buyerGstin || null,
+            invoice_date: billData.invoiceDate || null,
+            dc_no: billData.dcNo || null,
+            ref_no: billData.refNo || null,
+            ref_date: billData.refDate || null,
+            items: billData.items, // JSON array
+            subtotal: parseFloat(billData.subtotal),
+            cgst: parseFloat(billData.cgst),
+            sgst: parseFloat(billData.sgst),
+            total: parseFloat(billData.total),
+            pdf_url: billData.pdfUrl || null
+        };
+
+        // Insert into database
+        const { data, error } = await supabase
+            .from('bills')
+            .insert([billRecord])
+            .select();
+
+        if (error) {
+            // Check if it's a duplicate bill number error
+            if (error.code === '23505') { // Unique constraint violation
+                return {
+                    success: false,
+                    error: 'Bill number already exists. Please use a different number.'
+                };
+            }
+
+            console.error('Error saving bill:', error);
+            return {
+                success: false,
+                error: error.message
+            };
+        }
+
+        return {
+            success: true,
+            data: data[0]
+        };
+    } catch (error) {
+        console.error('Exception in saveBill:', error);
+        return {
+            success: false,
+            error: error.message
+        };
+    }
+}
+
+/**
+ * Get a bill by bill number
+ * @param {number} billNumber - Bill number to search for
+ * @returns {Promise<Object>} Result with success status and data/error
+ */
+async function getBillByNumber(billNumber) {
+    try {
+        const supabase = window.getSupabaseClient();
+
+        const { data, error } = await supabase
+            .from('bills')
+            .select('*')
+            .eq('bill_number', parseInt(billNumber))
+            .single();
+
+        if (error) {
+            if (error.code === 'PGRST116') { // No rows returned
+                return {
+                    success: false,
+                    error: 'Bill not found'
+                };
+            }
+
+            console.error('Error fetching bill:', error);
+            return {
+                success: false,
+                error: error.message
+            };
+        }
+
+        return {
+            success: true,
+            data: data
+        };
+    } catch (error) {
+        console.error('Exception in getBillByNumber:', error);
+        return {
+            success: false,
+            error: error.message
+        };
+    }
+}
+
+/**
+ * Get all bills (for future list view)
+ * @param {number} limit - Number of bills to fetch
+ * @returns {Promise<Object>} Result with success status and data/error
+ */
+async function getAllBills(limit = 50) {
+    try {
+        const supabase = window.getSupabaseClient();
+
+        const { data, error } = await supabase
+            .from('bills')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(limit);
+
+        if (error) {
+            console.error('Error fetching bills:', error);
+            return {
+                success: false,
+                error: error.message
+            };
+        }
+
+        return {
+            success: true,
+            data: data
+        };
+    } catch (error) {
+        console.error('Exception in getAllBills:', error);
+        return {
+            success: false,
+            error: error.message
+        };
+    }
+}
+
+/**
+ * Upload PDF to Supabase Storage (optional)
+ * @param {Blob} pdfBlob - PDF file as blob
+ * @param {number} billNumber - Bill number for filename
+ * @returns {Promise<Object>} Result with success status and URL/error
+ */
+async function uploadPDFToStorage(pdfBlob, billNumber) {
+    try {
+        const supabase = window.getSupabaseClient();
+
+        const fileName = `bill_${billNumber}_${Date.now()}.pdf`;
+
+        const { data, error } = await supabase.storage
+            .from('bill-pdfs')
+            .upload(fileName, pdfBlob, {
+                contentType: 'application/pdf',
+                upsert: false
+            });
+
+        if (error) {
+            console.error('Error uploading PDF:', error);
+            return {
+                success: false,
+                error: error.message
+            };
+        }
+
+        // Get public URL
+        const { data: urlData } = supabase.storage
+            .from('bill-pdfs')
+            .getPublicUrl(fileName);
+
+        return {
+            success: true,
+            url: urlData.publicUrl
+        };
+    } catch (error) {
+        console.error('Exception in uploadPDFToStorage:', error);
+        return {
+            success: false,
+            error: error.message
+        };
+    }
+}
+
+/**
+ * Check if bill number exists
+ * @param {number} billNumber - Bill number to check
+ * @returns {Promise<boolean>} True if exists, false otherwise
+ */
+async function billNumberExists(billNumber) {
+    try {
+        const supabase = window.getSupabaseClient();
+
+        const { data, error } = await supabase
+            .from('bills')
+            .select('bill_number')
+            .eq('bill_number', parseInt(billNumber))
+            .single();
+
+        if (error && error.code === 'PGRST116') {
+            return false; // Bill doesn't exist
+        }
+
+        return data !== null;
+    } catch (error) {
+        console.error('Exception in billNumberExists:', error);
+        return false;
+    }
+}

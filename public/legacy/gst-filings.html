@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST Filings — RST Marketing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap">
+    <link rel="stylesheet" href="theme.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #F6F5FB;
+            color: #1B1730;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+
+        .bg-glows {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.12;
+        }
+
+        .glow-1 {
+            width: 600px; height: 600px;
+            background: #C96A42;
+            top: -150px; left: -100px;
+        }
+
+        .glow-2 {
+            width: 500px; height: 500px;
+            background: #C96A42;
+            bottom: -120px; right: -80px;
+            opacity: 0.07;
+        }
+
+        .glow-3 {
+            width: 400px; height: 400px;
+            background: #C96A42;
+            top: 40%; left: 50%;
+            opacity: 0.04;
+        }
+
+        /* ---- Layout ---- */
+        .shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 24px 80px;
+        }
+
+        /* ── Phone Nav Bar ── */
+        .phone-nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 200;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            background: rgba(9,9,11,0.88);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            box-shadow: 0 1px 0 rgba(255,255,255,0.04);
+        }
+        .nav-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #f59e0b;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            padding: 8px 10px;
+            border-radius: 10px;
+            transition: all 0.18s;
+            min-width: 72px;
+        }
+        .nav-back-btn:hover { background: rgba(245,158,11,0.12); color: #fbbf24; }
+        .nav-back-btn:active { transform: scale(0.95); }
+        .nav-back-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+        .nav-title {
+            font-size: 0.93rem;
+            font-weight: 700;
+            color: #fafafa;
+            letter-spacing: -0.02em;
+            text-align: center;
+            flex: 1;
+        }
+        .nav-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #a78bfa;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: rgba(139,92,246,0.1);
+            border: 1px solid rgba(139,92,246,0.3);
+            font-family: inherit;
+            padding: 6px 12px;
+            border-radius: 10px;
+            transition: all 0.18s;
+            text-decoration: none;
+            min-width: 72px;
+            justify-content: flex-end;
+        }
+        .nav-action-btn:hover { background: rgba(139,92,246,0.2); color: #c4b5fd; }
+
+        /* ---- Section Header ---- */
+        .section-header {
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fafafa;
+            margin-bottom: 8px;
+        }
+
+        .section-header p {
+            font-size: 0.95rem;
+            color: #71717a;
+        }
+
+        /* ---- Year Selector ---- */
+        .year-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .year-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: #a1a1aa;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .year-btn:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.4);
+            color: #fff;
+        }
+
+        .year-display {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fafafa;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        /* ---- Month Grid ---- */
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .month-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 20px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .month-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(99, 102, 241, 0.08));
+            opacity: 0;
+            transition: opacity 0.35s;
+        }
+
+        .month-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(245, 158, 11, 0.4);
+            box-shadow: 0 12px 40px rgba(245, 158, 11, 0.12);
+        }
+
+        .month-card:hover::before {
+            opacity: 1;
+        }
+
+        .month-card.has-data {
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .month-card.has-data:hover {
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.15);
+        }
+
+        .month-card.empty-month {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .month-card.empty-month:hover {
+            transform: none;
+            border-color: rgba(255, 255, 255, 0.07);
+            box-shadow: none;
+        }
+
+        .month-card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .month-icon {
+            display: inline-block;
+            font-size: 2.1rem;
+            margin-bottom: 12px;
+            line-height: 1;
+            opacity: 0.6;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .month-card.has-data .month-icon {
+            opacity: 1;
+            transform: scale(1.15);
+        }
+
+        .month-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fafafa;
+            margin-bottom: 4px;
+        }
+
+        .month-year-sub {
+            font-size: 0.8rem;
+            color: #52525b;
+            margin-bottom: 12px;
+        }
+
+        .month-bills-count {
+            font-size: 0.85rem;
+            color: #71717a;
+        }
+
+        .month-bills-count .count-highlight {
+            color: #6366f1;
+            font-weight: 700;
+        }
+
+        .month-total {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #10b981;
+            margin-top: 6px;
+        }
+
+        /* ---- Loading / Error ---- */
+        .state-msg {
+            text-align: center;
+            padding: 80px 20px;
+            font-size: 1.15rem;
+            color: #71717a;
+        }
+
+        .state-msg.error {
+            color: #ef4444;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(99, 102, 241, 0.2);
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ========== FILING SHEET OVERLAY ========== */
+        .filing-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .filing-overlay.active {
+            display: flex;
+        }
+
+        .filing-shell {
+            max-width: 1300px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 32px 24px 60px;
+        }
+
+        .filing-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 36px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .filing-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+
+        .filing-title .month-label {
+            background: linear-gradient(135deg, #f59e0b, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .filing-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-close-filing {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            color: #a1a1aa;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: inherit;
+        }
+
+        .btn-close-filing:hover {
+            color: #fff;
+            border-color: rgba(239, 68, 68, 0.4);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .btn-print-gst {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: #6366f1;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: inherit;
+        }
+
+        .btn-print-gst:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-print-nongst {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: #10b981;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: inherit;
+        }
+
+        .btn-print-nongst:hover {
+            background: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        /* ---- Sheet Tabs ---- */
+        .sheet-tabs {
+            display: flex;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 4px;
+            margin-bottom: 28px;
+            width: fit-content;
+        }
+
+        .sheet-tab {
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            color: #71717a;
+            border: none;
+            background: none;
+            font-family: inherit;
+        }
+
+        .sheet-tab.active-gst {
+            background: #6366f1;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .sheet-tab.active-nongst {
+            background: #10b981;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .sheet-tab:not(.active-gst):not(.active-nongst):hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* ---- Sheet Content ---- */
+        .sheet-panel {
+            display: none;
+        }
+
+        .sheet-panel.active {
+            display: block;
+        }
+
+        /* ---- Summary Cards ---- */
+        .summary-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .summary-card {
+            flex: 1;
+            min-width: 150px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 18px 22px;
+        }
+
+        .summary-card .sc-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #52525b;
+            margin-bottom: 8px;
+        }
+
+        .summary-card .sc-value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fafafa;
+        }
+
+        .summary-card.gst-card {
+            border-color: rgba(99, 102, 241, 0.25);
+            background: rgba(99, 102, 241, 0.06);
+        }
+
+        .summary-card.gst-card .sc-value {
+            color: #6366f1;
+        }
+
+        .summary-card.nongst-card {
+            border-color: rgba(16, 185, 129, 0.25);
+            background: rgba(16, 185, 129, 0.06);
+        }
+
+        .summary-card.nongst-card .sc-value {
+            color: #10b981;
+        }
+
+        .summary-card.total-card {
+            border-color: rgba(245, 158, 11, 0.25);
+            background: rgba(245, 158, 11, 0.06);
+        }
+
+        .summary-card.total-card .sc-value {
+            color: #f59e0b;
+        }
+
+        /* ---- Filing Table ---- */
+        .filing-table-wrapper {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .filing-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        .filing-table thead th {
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #71717a;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            white-space: nowrap;
+        }
+
+        .filing-table thead th.right {
+            text-align: right;
+        }
+
+        .filing-table tbody tr {
+            transition: background 0.15s;
+        }
+
+        .filing-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .filing-table tbody td {
+            padding: 13px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            color: #d4d4d8;
+            vertical-align: middle;
+        }
+
+        .filing-table tbody td.right {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .filing-table tfoot td {
+            padding: 14px 16px;
+            font-weight: 800;
+            color: #fafafa;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-top: 2px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .filing-table tfoot td.right {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .filing-table .gstin-cell {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: #6366f1;
+            letter-spacing: 0.5px;
+        }
+
+        .filing-table .bill-no-cell {
+            font-weight: 700;
+            color: #f59e0b;
+        }
+
+        .filing-table .date-cell {
+            color: #71717a;
+            font-size: 0.85rem;
+        }
+
+        .filing-table .gross-cell {
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .filing-table .tax-cell {
+            color: #e879f9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #52525b;
+            font-size: 1rem;
+        }
+
+        /* ========== PRINT STYLES ========== */
+        .print-page-footer {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+
+            #filingOverlay .filing-shell {
+                padding: 10mm 10mm 18mm 10mm !important;
+            }
+
+            .print-page-footer {
+                display: flex !important;
+                justify-content: space-between;
+                align-items: center;
+                position: fixed;
+                bottom: 4mm;
+                left: 10mm;
+                right: 10mm;
+                font-size: 8pt;
+                color: #444;
+                border-top: 0.5px solid #bbb;
+                padding-top: 2mm;
+            }
+
+            /* Hide EVERYTHING by default */
+            body > * {
+                display: none !important;
+            }
+
+            /* Show only the overlay */
+            body > #filingOverlay {
+                display: block !important;
+                position: static !important;
+                background: none !important;
+                backdrop-filter: none !important;
+                overflow: visible !important;
+            }
+
+            /* Hide overlay chrome — only show the print-target panel */
+            .filing-top-bar,
+            .sheet-tabs,
+            .summary-row {
+                display: none !important;
+            }
+
+            .sheet-panel {
+                display: none !important;
+            }
+
+            .sheet-panel.print-target {
+                display: block !important;
+            }
+
+            body {
+                background: white !important;
+                color: black !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .filing-shell {
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+
+            .print-sheet-title {
+                display: block !important;
+                text-align: center;
+                font-size: 1.3rem;
+                font-weight: 800;
+                color: #000 !important;
+                margin-bottom: 20px;
+                -webkit-text-fill-color: #000 !important;
+            }
+
+            .filing-table-wrapper {
+                background: white !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+
+            .filing-table {
+                font-size: 0.72rem !important;
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+
+            /* Full grid lines for print */
+            .filing-table thead th {
+                color: #000 !important;
+                background: #e8e8e8 !important;
+                border: 1.5px solid #888 !important;
+                padding: 6px 8px !important;
+                font-size: 0.65rem !important;
+                text-transform: uppercase;
+                letter-spacing: 0.3px;
+            }
+
+            .filing-table tbody td {
+                color: #000 !important;
+                border: 1px solid #bbb !important;
+                padding: 5px 8px !important;
+            }
+
+            .filing-table tfoot td {
+                color: #000 !important;
+                background: #e8e8e8 !important;
+                border: 1.5px solid #888 !important;
+                padding: 6px 8px !important;
+                font-weight: bold !important;
+            }
+
+            .filing-table .gstin-cell {
+                color: #000 !important;
+            }
+
+            .filing-table .bill-no-cell {
+                color: #000 !important;
+            }
+
+            .filing-table .date-cell {
+                color: #000 !important;
+            }
+
+            .filing-table .gross-cell {
+                color: #000 !important;
+                font-weight: bold !important;
+            }
+
+            .filing-table .tax-cell {
+                color: #000 !important;
+            }
+
+            .filing-table tbody tr:hover {
+                background: none !important;
+            }
+        }
+
+        .print-sheet-title {
+            display: none;
+        }
+
+        /* ---- Responsive ---- */
+        @media (max-width: 640px) {
+            .shell {
+                padding: 72px 12px 60px;
+            }
+
+            .page-title {
+                font-size: 1.4rem;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .month-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .month-card {
+                padding: 16px;
+            }
+
+            .month-name { font-size: 1rem; }
+
+            .filing-top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filing-actions {
+                width: 100%;
+            }
+
+            .filing-actions button {
+                flex: 1;
+                font-size: 0.82rem;
+                padding: 8px 12px;
+            }
+
+            .filing-table-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .filing-table {
+                min-width: 700px;
+            }
+
+            .sheet-tabs {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .summary-card .sc-value {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+    <script src="supabase-config.js"></script>
+</head>
+
+<body>
+    <div class="bg-glows">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <nav class="phone-nav">
+        <button class="nav-back-btn" onclick="goBack()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            Back
+        </button>
+        <div class="nav-title">GST Filings</div>
+        <a href="payments.html" class="nav-action-btn">Payments</a>
+    </nav>
+
+    <div class="shell">
+
+        <!-- Section Header -->
+        <div class="section-header">
+            <h2>Monthly Sales Register</h2>
+            <p>Select a month to view GST and Non-GST sales sheets</p>
+        </div>
+
+        <!-- Year Selector -->
+        <div class="year-selector">
+            <button class="year-btn" id="prevYear" onclick="changeYear(-1)">←</button>
+            <div class="year-display" id="yearDisplay">2026</div>
+            <button class="year-btn" id="nextYear" onclick="changeYear(1)">→</button>
+        </div>
+
+        <!-- Loading State -->
+        <div class="state-msg" id="loadingMsg">
+            <div class="spinner"></div>
+            <br>Loading bills data…
+        </div>
+
+        <!-- Month Grid -->
+        <div class="month-grid" id="monthGrid" style="display:none;"></div>
+    </div>
+
+    <!-- ======= FILING SHEET OVERLAY ======= -->
+    <div class="filing-overlay" id="filingOverlay">
+        <div class="filing-shell">
+
+            <!-- Top Bar -->
+            <div class="filing-top-bar">
+                <button class="nav-back-btn" onclick="goBack()" style="margin-right: 12px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    Back
+                </button>
+                <div class="filing-title" style="flex: 1;">
+                    Sales Register — <span class="month-label" id="filingMonthLabel"></span>
+                </div>
+                <div class="filing-actions">
+                    <button class="btn-print-nongst" onclick="printSheet('nongst')">Print Non-GST Sheet</button>
+                    <button class="btn-print-gst" onclick="printSheet('gst')">Print GST Sheet</button>
+                    <button class="btn-close-filing" onclick="goBack()">✕ Close</button>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="summary-row" id="filingStats"></div>
+
+            <!-- Tabs -->
+            <div class="sheet-tabs">
+                <button class="sheet-tab active-gst" id="tabGST" onclick="switchTab('gst')">GST Bills</button>
+                <button class="sheet-tab" id="tabNonGST" onclick="switchTab('nongst')">Non-GST Bills</button>
+            </div>
+
+            <!-- GST Sheet -->
+            <div class="sheet-panel active" id="panelGST">
+                <div class="print-sheet-title" id="gstPrintTitle"></div>
+                <div class="filing-table-wrapper">
+                    <table class="filing-table" id="gstTable">
+                        <thead>
+                            <tr>
+                                <th>Party Name</th>
+                                <th>GSTIN</th>
+                                <th>Dated</th>
+                                <th class="right">Bill No</th>
+                                <th class="right">Taxable Amount</th>
+                                <th class="right">12% Tax</th>
+                                <th class="right">18% Tax</th>
+                                <th class="right">5% Tax</th>
+                                <th class="right">IGST</th>
+                                <th class="right">Gross Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gstTableBody"></tbody>
+                        <tfoot id="gstTableFoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Non-GST Sheet -->
+            <div class="sheet-panel" id="panelNonGST">
+                <div class="print-sheet-title" id="nongstPrintTitle"></div>
+                <div class="filing-table-wrapper">
+                    <table class="filing-table" id="nongstTable">
+                        <thead>
+                            <tr>
+                                <th>Party Name</th>
+                                <th>GSTIN</th>
+                                <th>Dated</th>
+                                <th class="right">Bill No</th>
+                                <th class="right">Taxable Amount</th>
+                                <th class="right">12% Tax</th>
+                                <th class="right">18% Tax</th>
+                                <th class="right">5% Tax</th>
+                                <th class="right">IGST</th>
+                                <th class="right">Gross Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nongstTableBody"></tbody>
+                        <tfoot id="nongstTableFoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Custom print-only footer (file location only) -->
+            <div class="print-page-footer" id="printPageFooter">
+                <span id="printFooterUrl"></span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Supabase Config -->
+    <script src="supabase-config.js"></script>
+
+    <script>
+        // =============================================
+        // STATE
+        // =============================================
+        const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'];
+        let currentYear = new Date().getFullYear();
+        let allBills = [];
+        let currentPrintTarget = null;
+
+        // =============================================
+        // PHONE BACK NAVIGATION
+        // =============================================
+        window.addEventListener('load', () => {
+            history.replaceState({ page: 'gst' }, '');
+        });
+
+        window.addEventListener('popstate', function(e) {
+            const overlay = document.getElementById('filingOverlay');
+            if (overlay && overlay.classList.contains('active')) {
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        function goBack() {
+            const overlay = document.getElementById('filingOverlay');
+            if (overlay && overlay.classList.contains('active')) {
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+                history.back(); // Pop state
+            } else {
+                history.back(); // Exit page
+            }
+        }
+
+        // =============================================
+        // INIT
+        // =============================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            document.getElementById('yearDisplay').textContent = currentYear;
+            await loadAllBills();
+        });
+
+        async function loadAllBills() {
+            try {
+                const supabase = window.getSupabaseClient();
+                const { data, error } = await supabase
+                    .from('bills')
+                    .select('*')
+                    .order('bill_number', { ascending: true });
+
+                if (error) {
+                    document.getElementById('loadingMsg').innerHTML =
+                        `<div class="state-msg error">Error loading bills: ${error.message}</div>`;
+                    return;
+                }
+
+                allBills = data || [];
+                document.getElementById('loadingMsg').style.display = 'none';
+                document.getElementById('monthGrid').style.display = 'grid';
+                renderMonthGrid();
+
+            } catch (err) {
+                document.getElementById('loadingMsg').innerHTML =
+                    `<div class="state-msg error">Failed to connect: ${err.message}</div>`;
+            }
+        }
+
+        // =============================================
+        // YEAR NAVIGATION
+        // =============================================
+        function changeYear(delta) {
+            currentYear += delta;
+            document.getElementById('yearDisplay').textContent = currentYear;
+            renderMonthGrid();
+        }
+
+        // =============================================
+        // MONTH GRID RENDER
+        // =============================================
+        function renderMonthGrid() {
+            const grid = document.getElementById('monthGrid');
+            grid.innerHTML = '';
+
+            MONTHS.forEach((mon, idx) => {
+                const monthNum = idx + 1; // 1-based
+                const bills = getBillsForMonth(currentYear, monthNum);
+
+                const card = document.createElement('div');
+                card.className = 'month-card' + (bills.length > 0 ? ' has-data' : ' empty-month');
+
+                if (bills.length === 0) {
+                    card.title = 'No bills in this month';
+                } else {
+                    card.onclick = () => openFiling(currentYear, monthNum);
+                }
+
+                const totalGross = bills.reduce((sum, b) => sum + (parseFloat(b.total) || 0), 0);
+
+                card.innerHTML = `
+                    <div class="month-card-content">
+                        <div class="month-name">${MONTH_FULL[idx]}</div>
+                        <div class="month-year-sub">${currentYear}</div>
+                        ${bills.length > 0
+                        ? `<div class="month-bills-count"><span class="count-highlight">${bills.length}</span> bill${bills.length !== 1 ? 's' : ''}</div>
+                               <div class="month-total">₹${fmt(totalGross)}</div>`
+                        : `<div class="month-bills-count">No bills</div>`
+                    }
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function getBillsForMonth(year, month) {
+            return allBills.filter(b => {
+                if (!b.invoice_date) return false;
+                const d = new Date(b.invoice_date);
+                return d.getFullYear() === year && (d.getMonth() + 1) === month;
+            });
+        }
+
+        function openFiling(year, month) {
+            const bills = getBillsForMonth(year, month);
+            const label = `${MONTH_FULL[month - 1]} ${year}`;
+
+            document.getElementById('filingMonthLabel').textContent = label;
+            document.getElementById('gstPrintTitle').textContent = `GST Sales Register — ${label}`;
+            document.getElementById('nongstPrintTitle').textContent = `Non-GST Sales Register — ${label}`;
+
+            // Separate GST and Non-GST bills
+            const gstBills = bills.filter(b => b.buyer_gstin && b.buyer_gstin.trim() !== '');
+            const nonGstBills = bills.filter(b => !b.buyer_gstin || b.buyer_gstin.trim() === '');
+
+            renderFilingTable(gstBills, 'gstTableBody', 'gstTableFoot');
+            renderFilingTable(nonGstBills, 'nongstTableBody', 'nongstTableFoot');
+            renderFilingStats(bills, gstBills, nonGstBills);
+
+            // Show GST tab by default
+            switchTab('gst');
+
+            document.getElementById('filingOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            // Push a history entry so swipe-back closes this overlay
+            history.pushState({ page: 'gst', overlay: true, month: month, year: year }, '');
+        }
+
+        function closeFiling() {
+            document.getElementById('filingOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+            // Step back in history (the pushState we did on open)
+            history.back();
+        }
+
+        // =============================================
+        // RENDER FILING TABLE
+        // =============================================
+        function renderFilingTable(bills, bodyId, footId) {
+            const tbody = document.getElementById(bodyId);
+            const tfoot = document.getElementById(footId);
+            tbody.innerHTML = '';
+            tfoot.innerHTML = '';
+
+            if (bills.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="empty-state">No bills for this category</td></tr>`;
+                return;
+            }
+
+            let totTaxable = 0, tot12 = 0, tot18 = 0, tot5 = 0, totIGST = 0, totGross = 0;
+
+            bills.forEach(bill => {
+                const items = Array.isArray(bill.items) ? bill.items : [];
+
+                // Calculate per-rate taxes from items
+                let taxable = 0, tax12 = 0, tax18 = 0, tax5 = 0, igst = 0;
+
+                items.forEach(item => {
+                    const amt = parseFloat(item.amount) || 0;
+                    const gst = parseFloat(item.gst) || 0;
+                    taxable += amt;
+                    const taxAmt = amt * (gst / 100);
+                    if (gst === 12) tax12 += taxAmt;
+                    else if (gst === 18) tax18 += taxAmt;
+                    else if (gst === 5) tax5 += taxAmt;
+                    else if (gst > 0) igst += taxAmt; // any other rate → IGST bucket
+                });
+
+                const gross = parseFloat(bill.total) || 0;
+
+                totTaxable += taxable;
+                tot12 += tax12;
+                tot18 += tax18;
+                tot5 += tax5;
+                totIGST += igst;
+                totGross += gross;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${escHtml(bill.buyer_name)}</td>
+                    <td class="gstin-cell">${escHtml(bill.buyer_gstin || '')}</td>
+                    <td class="date-cell">${formatDate(bill.invoice_date)}</td>
+                    <td class="right bill-no-cell">${bill.bill_number}</td>
+                    <td class="right">${fmtOrBlank(taxable)}</td>
+                    <td class="right tax-cell">${fmtOrBlank(tax12)}</td>
+                    <td class="right tax-cell">${fmtOrBlank(tax18)}</td>
+                    <td class="right tax-cell">${fmtOrBlank(tax5)}</td>
+                    <td class="right tax-cell">${fmtOrBlank(igst)}</td>
+                    <td class="right gross-cell">${fmt(gross)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Footer totals
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="4" style="font-weight:800; color:#fafafa;">TOTAL</td>
+                    <td class="right">${fmt(totTaxable)}</td>
+                    <td class="right">${fmtOrBlank(tot12)}</td>
+                    <td class="right">${fmtOrBlank(tot18)}</td>
+                    <td class="right">${fmtOrBlank(tot5)}</td>
+                    <td class="right">${fmtOrBlank(totIGST)}</td>
+                    <td class="right" style="color:#10b981;">${fmt(totGross)}</td>
+                </tr>
+            `;
+        }
+
+        // =============================================
+        // STATS CARDS
+        // =============================================
+        function renderFilingStats(allBills, gstBills, nonGstBills) {
+            const total = allBills.reduce((s, b) => s + (parseFloat(b.total) || 0), 0);
+            const gstTotal = gstBills.reduce((s, b) => s + (parseFloat(b.total) || 0), 0);
+            const nonGstTotal = nonGstBills.reduce((s, b) => s + (parseFloat(b.total) || 0), 0);
+
+            document.getElementById('filingStats').innerHTML = `
+                <div class="summary-card">
+                    <div class="sc-label">Total Bills</div>
+                    <div class="sc-value">${allBills.length}</div>
+                </div>
+                <div class="summary-card gst-card">
+                    <div class="sc-label">GST Bills (${gstBills.length})</div>
+                    <div class="sc-value">₹${fmt(gstTotal)}</div>
+                </div>
+                <div class="summary-card nongst-card">
+                    <div class="sc-label">Non-GST Bills (${nonGstBills.length})</div>
+                    <div class="sc-value">₹${fmt(nonGstTotal)}</div>
+                </div>
+                <div class="summary-card total-card">
+                    <div class="sc-label">Grand Total</div>
+                    <div class="sc-value">₹${fmt(total)}</div>
+                </div>
+            `;
+        }
+
+        // =============================================
+        // TAB SWITCHING
+        // =============================================
+        function switchTab(tab) {
+            const tabGST = document.getElementById('tabGST');
+            const tabNonGST = document.getElementById('tabNonGST');
+            const panelGST = document.getElementById('panelGST');
+            const panelNonGST = document.getElementById('panelNonGST');
+
+            if (tab === 'gst') {
+                tabGST.className = 'sheet-tab active-gst';
+                tabNonGST.className = 'sheet-tab';
+                panelGST.classList.add('active');
+                panelNonGST.classList.remove('active');
+            } else {
+                tabNonGST.className = 'sheet-tab active-nongst';
+                tabGST.className = 'sheet-tab';
+                panelNonGST.classList.add('active');
+                panelGST.classList.remove('active');
+            }
+        }
+
+        // =============================================
+        // PRINT
+        // =============================================
+        function printSheet(type) {
+            // Show only the target panel for print
+            document.getElementById('panelGST').classList.remove('print-target');
+            document.getElementById('panelNonGST').classList.remove('print-target');
+
+            if (type === 'gst') {
+                document.getElementById('panelGST').classList.add('print-target');
+            } else {
+                document.getElementById('panelNonGST').classList.add('print-target');
+            }
+
+            // Populate custom footer: file location only (browser header shows time)
+            document.getElementById('printFooterUrl').textContent = window.location.href;
+
+            window.print();
+
+            // Clean up after printing
+            setTimeout(() => {
+                document.getElementById('panelGST').classList.remove('print-target');
+                document.getElementById('panelNonGST').classList.remove('print-target');
+            }, 500);
+        }
+
+        // =============================================
+        // UTILS
+        // =============================================
+        function formatDate(dateStr) {
+            if (!dateStr) return '—';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}-${m}-${y}`;
+        }
+
+        function fmt(n) {
+            if (n === null || n === undefined || isNaN(n)) return '0.00';
+            return parseFloat(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        function fmtOrBlank(n) {
+            if (!n || parseFloat(n) === 0) return '';
+            return parseFloat(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        function escHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+
+</html>

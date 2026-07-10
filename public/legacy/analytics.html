@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics — RST Marketing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap">
+    <link rel="stylesheet" href="theme.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #F6F5FB;
+            color: #1B1730;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ambient glows */
+        .bg-glows { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+        .glow { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.12; }
+        .glow-1 { width: 600px; height: 600px; background: #C96A42; top: -150px; left: -100px; }
+        .glow-2 { width: 500px; height: 500px; background: #C96A42; bottom: -120px; right: -80px; opacity: 0.08; }
+        .glow-3 { width: 400px; height: 400px; background: #C96A42; top: 40%; left: 50%; opacity: 0.05; }
+
+        /* Shell */
+        .shell {
+            position: relative; z-index: 1;
+            max-width: 1100px; margin: 0 auto;
+            padding: 80px 24px 80px;
+        }
+
+        /* ── Phone Nav Bar ── */
+        .phone-nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 200;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            background: rgba(9,9,11,0.88);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            box-shadow: 0 1px 0 rgba(255,255,255,0.04);
+        }
+        .nav-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #fb923c;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            padding: 8px 10px;
+            border-radius: 10px;
+            transition: all 0.18s;
+            min-width: 72px;
+        }
+        .nav-back-btn:hover { background: rgba(249,115,22,0.12); color: #fdba74; }
+        .nav-back-btn:active { transform: scale(0.95); }
+        .nav-back-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+        .nav-title {
+            font-size: 0.93rem;
+            font-weight: 700;
+            color: #fafafa;
+            letter-spacing: -0.02em;
+            text-align: center;
+            flex: 1;
+        }
+        .nav-spacer { min-width: 72px; }
+
+        /* Loading / Error */
+        .state-msg { text-align: center; padding: 80px 20px; font-size: 1.1rem; color: #71717a; }
+        .state-msg.error { color: #ef4444; }
+        .spinner { display: inline-block; width: 36px; height: 36px; border: 3px solid rgba(249,115,22,0.2); border-top-color: #f97316; border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Section heading */
+        .section-heading {
+            font-size: 1rem; font-weight: 700; color: #71717a;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 18px; margin-top: 40px;
+        }
+        .section-heading:first-child { margin-top: 0; }
+
+        /* Revenue stat cards */
+        .rev-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 16px; margin-bottom: 8px;
+        }
+        @media (max-width: 640px) { .rev-grid { grid-template-columns: 1fr; } }
+
+        .rev-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 20px; padding: 28px 24px;
+            position: relative; overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        .rev-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: var(--card-glow, transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .rev-card:hover::before { opacity: 1; }
+        .rev-card:hover { border-color: var(--card-border, rgba(255,255,255,0.15)); }
+
+        .rev-card.this-month { --card-glow: linear-gradient(135deg, rgba(16,185,129,0.06), transparent); --card-border: rgba(16,185,129,0.35); }
+        .rev-card.last-month { --card-glow: linear-gradient(135deg, rgba(99,102,241,0.06), transparent); --card-border: rgba(99,102,241,0.35); }
+        .rev-card.all-time   { --card-glow: linear-gradient(135deg, rgba(249,115,22,0.06), transparent); --card-border: rgba(249,115,22,0.35); }
+
+        .rev-card-label {
+            font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.5px; color: #52525b; margin-bottom: 10px;
+        }
+        .rev-card-value { font-size: 1.6rem; font-weight: 800; }
+        .rev-card.this-month .rev-card-value { color: #10b981; }
+        .rev-card.last-month .rev-card-value { color: #818cf8; }
+        .rev-card.all-time   .rev-card-value { color: #f97316; }
+        .rev-card-sub { font-size: 0.8rem; color: #52525b; margin-top: 6px; }
+
+        /* Monthly bar chart */
+        .month-list { display: flex; flex-direction: column; gap: 10px; }
+        .month-row { display: flex; align-items: center; gap: 12px; }
+        .month-label { width: 76px; font-size: 0.82rem; font-weight: 600; color: #71717a; text-align: right; flex-shrink: 0; }
+        .month-bar-bg { flex: 1; height: 34px; background: rgba(255,255,255,0.04); border-radius: 10px; overflow: hidden; position: relative; }
+        .month-bar-fill {
+            height: 100%; border-radius: 10px; width: 0%;
+            background: linear-gradient(90deg, #f97316, #fb923c);
+            transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex; align-items: center; padding: 0 14px; min-width: fit-content;
+        }
+        .month-bar-fill .bar-text { font-size: 0.8rem; font-weight: 700; color: #fff; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+        .month-bill-ct { width: 64px; font-size: 0.78rem; color: #52525b; text-align: right; flex-shrink: 0; }
+
+        /* Top buyers */
+        .buyer-list { display: flex; flex-direction: column; gap: 8px; }
+        .buyer-row {
+            display: flex; align-items: center;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.05); border-radius: 14px;
+            transition: background 0.2s;
+        }
+        .buyer-row:hover { background: rgba(255,255,255,0.05); }
+        .buyer-rank {
+            width: 30px; height: 30px; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.78rem; font-weight: 800; margin-right: 14px; flex-shrink: 0;
+        }
+        .r1 { background: rgba(234,179,8,0.2); color: #eab308; }
+        .r2 { background: rgba(161,161,170,0.2); color: #a1a1aa; }
+        .r3 { background: rgba(180,83,9,0.2); color: #d97706; }
+        .rn { background: rgba(255,255,255,0.05); color: #52525b; }
+        .buyer-name { flex: 1; font-size: 0.92rem; font-weight: 600; color: #d4d4d8; }
+        .buyer-amount { font-size: 0.92rem; font-weight: 700; color: #10b981; }
+        .buyer-bill-count { font-size: 0.78rem; color: #52525b; margin-left: 12px; }
+        .buyer-chevron { font-size: 0.8rem; color: #52525b; margin-left: 10px; transition: transform 0.3s ease; flex-shrink: 0; }
+        .buyer-row.open .buyer-chevron { transform: rotate(180deg); }
+
+        /* Buyer accordion expand panel */
+        .buyer-products-panel {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s ease;
+            opacity: 0;
+        }
+        .buyer-products-panel.open {
+            max-height: 600px; opacity: 1;
+        }
+        .buyer-products-inner {
+            padding: 12px 18px 4px 62px;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .bp-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05); border-radius: 10px;
+        }
+        .bp-rank { width: 20px; font-size: 0.72rem; font-weight: 800; color: #52525b; text-align: center; flex-shrink: 0; }
+        .bp-name { flex: 1; font-size: 0.85rem; font-weight: 600; color: #d4d4d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bp-qty { font-size: 0.82rem; font-weight: 700; color: #f97316; flex-shrink: 0; }
+        .bp-bar-wrap { width: 90px; flex-shrink: 0; }
+        .bp-bar-bg { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+        .bp-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg,#f97316,#fb923c); width: 0%; transition: width 0.7s cubic-bezier(0.16,1,0.3,1); }
+
+        /* Overall bestseller list */
+        .bestseller-list { display: flex; flex-direction: column; gap: 8px; }
+        .bs-row {
+            display: flex; align-items: center; gap: 14px;
+            padding: 12px 18px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.05); border-radius: 14px;
+        }
+        .bs-num { width: 24px; font-size: 0.78rem; font-weight: 800; color: #52525b; flex-shrink: 0; text-align: center; }
+        .bs-bar-wrap { flex: 1; min-width: 0; }
+        .bs-name { font-size: 0.88rem; font-weight: 600; color: #d4d4d8; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bs-bar-bg { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+        .bs-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #f97316, #fb923c); width: 0%; transition: width 0.8s cubic-bezier(0.16,1,0.3,1); }
+        .bs-qty-label { font-size: 0.82rem; font-weight: 700; color: #f97316; flex-shrink: 0; white-space: nowrap; }
+
+        /* ── Responsive ── */
+        @media (max-width: 640px) {
+            .shell { padding: 72px 14px 60px; }
+
+            .rev-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .rev-card { padding: 18px 14px; border-radius: 14px; }
+            .rev-card-value { font-size: 1.25rem; }
+
+            .month-label { width: 52px; font-size: 0.75rem; }
+            .month-bar-fill { padding: 0 8px; }
+            .month-bar-fill .bar-text { font-size: 0.72rem; }
+            .month-bill-ct { width: 44px; font-size: 0.72rem; }
+
+            .buyer-row {
+                flex-wrap: wrap;
+                gap: 6px;
+                padding: 10px 12px;
+            }
+            .buyer-rank { margin-right: 8px; }
+            .buyer-bill-count { display: none; }
+            .buyer-amount { font-size: 0.85rem; }
+            .buyer-name { font-size: 0.85rem; }
+
+            .buyer-products-inner { padding: 10px 10px 4px 10px; }
+            .bp-bar-wrap { width: 60px; }
+            .bp-name { font-size: 0.78rem; }
+
+            .bs-row { padding: 10px 12px; gap: 8px; }
+            .bs-name { font-size: 0.82rem; }
+
+            .section-heading { font-size: 0.88rem; margin-top: 28px; }
+        }
+
+        @media (max-width: 400px) {
+            .rev-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    <script src="catalog.js"></script>
+    <script src="supabase-config.js"></script>
+</head>
+<body>
+    <div class="bg-glows">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <nav class="phone-nav">
+        <button class="nav-back-btn" onclick="goBack()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            Back
+        </button>
+        <div class="nav-title">Analytics</div>
+        <div class="nav-spacer"></div>
+    </nav>
+
+    <div class="shell">
+
+        <div id="mainContent">
+            <div class="state-msg" id="loadingMsg">
+                <div class="spinner"></div><br>
+                Loading analytics data…
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            window.getSupabaseClient();
+            const supabase = window.getSupabaseClient();
+            const { data, error } = await supabase
+                .from('bills')
+                .select('*')
+                .not('items', 'eq', '[]')
+                .order('invoice_date', { ascending: false });
+
+            if (error) throw error;
+            renderAnalytics(data || []);
+        } catch (err) {
+            document.getElementById('loadingMsg').innerHTML =
+                `<div class="state-msg error">Failed to load: ${escapeHtml(err.message)}</div>`;
+        }
+    });
+
+    function normalizeName(name) {
+        return (name || 'Unknown Buyer').trim();
+    }
+
+    function fmt(n) {
+        return '₹' + (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    }
+
+    function formatMonthKey(key) {
+        const [y, m] = key.split('-');
+        const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return `${names[parseInt(m) - 1]} ${y}`;
+    }
+
+    function escapeHtml(str) {
+        const d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+    }
+
+    function renderAnalytics(bills) {
+        document.getElementById('loadingMsg').style.display = 'none';
+
+        if (bills.length === 0) {
+            document.getElementById('mainContent').innerHTML =
+                '<div class="state-msg">No bills found. Create some bills first.</div>';
+            return;
+        }
+
+        // --- Revenue & Profit calculations ---
+        const now = new Date();
+        const thisYear = now.getFullYear(), thisMonth = now.getMonth() + 1;
+        const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const lastYear = lastMonthDate.getFullYear(), lastMonth = lastMonthDate.getMonth() + 1;
+
+        let revThisMonth = 0, revLastMonth = 0, revTotal = 0;
+        let profitThisMonth = 0, profitLastMonth = 0, profitTotal = 0;
+        const monthlyData = {}; // key: "YYYY-MM" -> { revenue, bills, profit }
+
+        // Per-buyer: total revenue
+        const buyerRevenue = {};
+        // Per-buyer: product qty map
+        const buyerProductQty = {}; // buyerName -> { productName: totalQty }
+        // Overall product qty
+        const overallProductQty = {}; // productName -> totalQty
+
+        bills.forEach(bill => {
+            const buyer = normalizeName(bill.buyer_name);
+            const total = parseFloat(bill.total) || 0;
+            const dateStr = bill.invoice_date || bill.created_at;
+            revTotal += total;
+
+            // Calculate profit for this bill
+            let billProfit = 0;
+            if (Array.isArray(bill.items) && bill.items.length > 0) {
+                bill.items.forEach(item => {
+                    const pName = (item.desc || item.description || item.name || '').trim();
+                    const qty = parseFloat(item.qty || item.quantity || 0) || 0;
+                    const rate = parseFloat(item.rate || item.price || 0) || 0;
+                    
+                    // Lookup cost price
+                    let cost = 0;
+                    if (item.cost_price !== undefined) {
+                        cost = parseFloat(item.cost_price) || 0;
+                    } else if (typeof PRODUCTS_DATABASE !== 'undefined' && Array.isArray(PRODUCTS_DATABASE)) {
+                        const p = PRODUCTS_DATABASE.find(p => p.name.trim().toLowerCase() === pName.toLowerCase());
+                        if (p) {
+                            cost = parseFloat(p.cost_price) || 0;
+                        }
+                    }
+                    
+                    billProfit += qty * (rate - cost);
+                });
+            } else {
+                // If it is a manual bill without items, we assume profit is 0 (or estimate 0)
+                billProfit = 0;
+            }
+            profitTotal += billProfit;
+
+            // Monthly revenue & profit
+            if (dateStr) {
+                const d = new Date(dateStr);
+                const y = d.getFullYear(), mo = d.getMonth() + 1;
+                const key = `${y}-${String(mo).padStart(2,'0')}`;
+                if (!monthlyData[key]) monthlyData[key] = { revenue: 0, bills: 0, profit: 0 };
+                monthlyData[key].revenue += total;
+                monthlyData[key].bills += 1;
+                monthlyData[key].profit += billProfit;
+
+                if (y === thisYear && mo === thisMonth) {
+                    revThisMonth += total;
+                    profitThisMonth += billProfit;
+                }
+                if (y === lastYear && mo === lastMonth) {
+                    revLastMonth += total;
+                    profitLastMonth += billProfit;
+                }
+            }
+
+            // Buyer revenue
+            buyerRevenue[buyer] = (buyerRevenue[buyer] || 0) + total;
+
+            // Product qty per buyer & overall
+            if (Array.isArray(bill.items)) {
+                bill.items.forEach(item => {
+                    const pName = (item.desc || item.description || item.name || 'Unknown Item').trim();
+                    const qty = parseFloat(item.qty || item.quantity || 0) || 0;
+
+                    if (!buyerProductQty[buyer]) buyerProductQty[buyer] = {};
+                    buyerProductQty[buyer][pName] = (buyerProductQty[buyer][pName] || 0) + qty;
+
+                    overallProductQty[pName] = (overallProductQty[pName] || 0) + qty;
+                });
+            }
+        });
+
+        // Sort monthly keys
+        const sortedMonths = Object.keys(monthlyData).sort();
+        const maxMonthRev = Math.max(...Object.values(monthlyData).map(m => m.revenue), 1);
+
+        // Top buyers (all, sorted by revenue)
+        const topBuyers = Object.entries(buyerRevenue).sort((a, b) => b[1] - a[1]);
+        const buyerBillCount = {};
+        bills.forEach(b => {
+            const name = normalizeName(b.buyer_name);
+            buyerBillCount[name] = (buyerBillCount[name] || 0) + 1;
+        });
+
+        // Best product per buyer
+        const buyerTopProduct = {};
+        Object.entries(buyerProductQty).forEach(([buyer, products]) => {
+            const sorted = Object.entries(products).sort((a, b) => b[1] - a[1]);
+            if (sorted.length > 0) buyerTopProduct[buyer] = { name: sorted[0][0], qty: sorted[0][1] };
+        });
+
+        // Overall bestsellers (top 10)
+        const topProducts = Object.entries(overallProductQty)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 10);
+        const maxProductQty = topProducts.length > 0 ? topProducts[0][1] : 1;
+
+        // --- Build HTML ---
+        let html = '';
+
+        // ── Revenue & Profit Summary ──
+        const thisMonthBills = bills.filter(b => {
+            const d = new Date(b.invoice_date || b.created_at);
+            return d.getFullYear() === thisYear && (d.getMonth() + 1) === thisMonth;
+        }).length;
+
+        const marginThisMonth = revThisMonth > 0 ? ((profitThisMonth / revThisMonth) * 100).toFixed(1) : '0.0';
+        const marginLastMonth = revLastMonth > 0 ? ((profitLastMonth / revLastMonth) * 100).toFixed(1) : '0.0';
+        const marginTotal = revTotal > 0 ? ((profitTotal / revTotal) * 100).toFixed(1) : '0.0';
+
+        html += `<div class="section-heading">Financial Summary</div>
+        <div class="rev-grid">
+            <div class="rev-card this-month">
+                <div class="rev-card-label">This Month</div>
+                <div class="rev-card-value">${fmt(revThisMonth)}</div>
+                <div style="font-size:0.95rem; font-weight:700; color:#10b981; margin-top:6px;">Profit: ${fmt(profitThisMonth)} (${marginThisMonth}%)</div>
+                <div class="rev-card-sub">${thisMonthBills} bill${thisMonthBills !== 1 ? 's' : ''} · ${formatMonthKey(`${thisYear}-${String(thisMonth).padStart(2,'0')}`)}</div>
+            </div>
+            <div class="rev-card last-month">
+                <div class="rev-card-label">Last Month</div>
+                <div class="rev-card-value">${fmt(revLastMonth)}</div>
+                <div style="font-size:0.95rem; font-weight:700; color:#818cf8; margin-top:6px;">Profit: ${fmt(profitLastMonth)} (${marginLastMonth}%)</div>
+                <div class="rev-card-sub">${formatMonthKey(`${lastYear}-${String(lastMonth).padStart(2,'0')}`)}</div>
+            </div>
+            <div class="rev-card all-time">
+                <div class="rev-card-label">All-Time Total</div>
+                <div class="rev-card-value">${fmt(revTotal)}</div>
+                <div style="font-size:0.95rem; font-weight:700; color:#f97316; margin-top:6px;">Profit: ${fmt(profitTotal)} (${marginTotal}%)</div>
+                <div class="rev-card-sub">${bills.length} bills · ${topBuyers.length} buyers</div>
+            </div>
+        </div>`;
+
+        // ── Monthly Breakdown ──
+        html += `<div class="section-heading">Monthly Revenue & Profit</div>
+        <div class="month-list">`;
+        sortedMonths.slice().reverse().forEach(key => {
+            const m = monthlyData[key];
+            const pct = Math.max((m.revenue / maxMonthRev) * 100, 6).toFixed(1);
+            const mMargin = m.revenue > 0 ? ((m.profit / m.revenue) * 100).toFixed(1) : '0.0';
+            html += `<div class="month-row">
+                <div class="month-label">${formatMonthKey(key)}</div>
+                <div class="month-bar-bg">
+                    <div class="month-bar-fill" style="width:0%" data-width="${pct}%">
+                        <span class="bar-text">Rev: ${fmt(m.revenue)}</span>
+                    </div>
+                </div>
+                <div class="month-bill-ct" style="line-height:1.25;">
+                    ${m.bills} bill${m.bills !== 1 ? 's' : ''}<br>
+                    <span style="color:#10b981;font-weight:700;font-size:0.75rem;">+${fmt(m.profit)} (${mMargin}%)</span>
+                </div>
+            </div>`;
+        });
+        html += `</div>`;
+
+        // ── Top Buyers (clickable accordion) ──
+        html += `<div class="section-heading">Top Buyers by Revenue</div>
+        <div class="buyer-list" id="buyerAccordion">`;
+        topBuyers.forEach(([name, revenue], i) => {
+            const rankClass = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : 'rn';
+            const count = buyerBillCount[name] || 0;
+            const buyerId = 'buyer-' + i;
+
+            // Build top-5 products for this buyer
+            const products = Object.entries(buyerProductQty[name] || {})
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+            const maxQty = products.length > 0 ? products[0][1] : 1;
+
+            let productsHtml = '';
+            if (products.length > 0) {
+                products.forEach(([pName, qty], pi) => {
+                    const pct = Math.max((qty / maxQty) * 100, 5).toFixed(1);
+                    productsHtml += `<div class="bp-row">
+                        <div class="bp-rank">${pi + 1}</div>
+                        <div class="bp-name" title="${escapeHtml(pName)}">${escapeHtml(pName)}</div>
+                        <div class="bp-bar-wrap">
+                            <div class="bp-bar-bg"><div class="bp-bar-fill" data-width="${pct}%" style="width:0%"></div></div>
+                        </div>
+                        <div class="bp-qty">Qty ${qty}</div>
+                    </div>`;
+                });
+            } else {
+                productsHtml = '<div style="font-size:0.82rem;color:#52525b;padding:4px 0;">No product data</div>';
+            }
+
+            html += `
+            <div class="buyer-row-wrap">
+                <div class="buyer-row" id="${buyerId}" onclick="toggleBuyer('${buyerId}')" style="cursor:pointer;">
+                    <div class="buyer-rank ${rankClass}">${i + 1}</div>
+                    <div class="buyer-name">${escapeHtml(name)}</div>
+                    <div class="buyer-amount">${fmt(revenue)}</div>
+                    <div class="buyer-bill-count">${count} bill${count !== 1 ? 's' : ''}</div>
+                    <div class="buyer-chevron">▾</div>
+                </div>
+                <div class="buyer-products-panel" id="panel-${buyerId}">
+                    <div class="buyer-products-inner">${productsHtml}</div>
+                </div>
+            </div>`;
+        });
+        html += `</div>`;
+
+        // ── Overall bestselling products (full width) ──
+        html += `<div class="section-heading">Best-Selling Products Overall</div>
+        <div class="bestseller-list">`;
+        topProducts.forEach(([pName, qty], i) => {
+            const pct = Math.max((qty / maxProductQty) * 100, 4).toFixed(1);
+            html += `<div class="bs-row">
+                <div class="bs-num">${i + 1}</div>
+                <div class="bs-bar-wrap">
+                    <div class="bs-name">${escapeHtml(pName)}</div>
+                    <div class="bs-bar-bg">
+                        <div class="bs-bar-fill" data-width="${pct}%" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="bs-qty-label">Qty ${qty}</div>
+            </div>`;
+        });
+        html += `</div>`;
+
+
+        // Inject HTML
+        const container = document.getElementById('mainContent');
+        container.innerHTML = html;
+
+        // Animate bars (month + bestseller only — buyer bars animate on open)
+        requestAnimationFrame(() => {
+            container.querySelectorAll('.month-bar-fill[data-width], .bs-bar-fill[data-width]').forEach(el => {
+                el.style.width = el.dataset.width;
+            });
+        });
+    }
+
+    // ── Buyer accordion toggle ──
+    function toggleBuyer(buyerId) {
+        const row = document.getElementById(buyerId);
+        const panel = document.getElementById('panel-' + buyerId);
+        if (!row || !panel) return;
+
+        const isOpen = row.classList.contains('open');
+
+        // Close all
+        document.querySelectorAll('.buyer-row.open').forEach(r => r.classList.remove('open'));
+        document.querySelectorAll('.buyer-products-panel.open').forEach(p => p.classList.remove('open'));
+
+        if (!isOpen) {
+            row.classList.add('open');
+            panel.classList.add('open');
+            // Animate the mini bars inside this panel
+            requestAnimationFrame(() => {
+                panel.querySelectorAll('.bp-bar-fill[data-width]').forEach(el => {
+                    el.style.width = el.dataset.width;
+                });
+            });
+        }
+    }
+
+    function goBack() {
+        history.back();
+    }
+
+
+    </script>
+</body>
+</html>

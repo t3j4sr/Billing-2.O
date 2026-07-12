@@ -1843,14 +1843,17 @@ button:disabled {
         background: white !important;
         background-color: white !important;
         background-image: none !important;
-        height: auto;
+        height: 100% !important;
+        min-height: 100% !important;
+        width: 100% !important;
+        min-width: 210mm !important;
         overflow: visible;
     }
     .shell,
-    .app-layout   { padding-top: 0 !important; background: white !important; }
-    .section-view { padding: 0 !important; min-height: unset; background: white !important; }
-    .bill-layout  { display: block; height: auto; overflow: visible; background: white !important; }
-    .preview      { display: block !important; padding: 0; background: white !important; overflow: visible; }
+    .app-layout   { padding-top: 0 !important; background: white !important; height: 100% !important; }
+    .section-view { padding: 0 !important; min-height: unset; background: white !important; height: 100% !important; }
+    .bill-layout  { display: block; height: 100% !important; overflow: visible; background: white !important; }
+    .preview      { display: block !important; padding: 0; background: white !important; overflow: visible; height: 100% !important; }
 
     /* ── 4. THE PAPER — flex column so items-section can fill height ──
        @page margin: 12mm top/bottom, 10mm left/right
@@ -1858,15 +1861,16 @@ button:disabled {
        Paper padding adds 3mm top/bottom → content area ≈ 267mm
        Items section grows with flex:1 to fill the gap between fixed
        sections — giving a full-page layout regardless of item count.
-     ── */
+      ── */
     .paper {
         display: flex;
         flex-direction: column;
         margin: 0;
         box-shadow: none;
-        width: 100%;
-        /* 100vh scales perfectly to standard A4/US Letter and adapts to default print margins */
-        min-height: 100vh;
+        width: 100% !important;
+        min-width: 210mm !important;
+        min-height: 100% !important;
+        height: 100% !important;
         border: none;
         padding: 12mm 10mm;
         font-size: 10pt;

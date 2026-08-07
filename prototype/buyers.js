@@ -1,5 +1,4 @@
-// Static database of buyers. 
-// You can edit this file to add or remove buyers globally.
+
 const BUYERS_DATABASE = [
     {
         name: "Maharaja Agrasen Hospital",

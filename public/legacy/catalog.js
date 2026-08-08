@@ -20,7 +20,7 @@ const BUYERS_DATABASE = [
         "gst": "29AAATA3881B2ZX",
         "custom_prices": {
             "ECG Gel 5kg": 350,
-            "ECG Paper 9108": 275,
+            "ECG paper BPL 9108": 275,
             "TMT Paper A4": 620,
             "Ultrasound Roll Sony Type-I": 450,
             "PPT Thermal Roll 55x20": 40,
@@ -33,7 +33,7 @@ const BUYERS_DATABASE = [
         "gst": "",
         "custom_prices": {
             "ECG Electrode Raxon": 3.75,
-            "ECG Roll 106x20 Magic R": 72
+            "ECG Paper MagicR 105x20": 72
         }
     },
     {
@@ -41,11 +41,11 @@ const BUYERS_DATABASE = [
         "address": "#511, 4th block, 1st stage,\n HBR Layout, \nBangalore-43",
         "gst": "29ABVFA4513C1ZF",
         "custom_prices": {
-            "ECG Paper BPL 9108": 275,
+            "ECG paper BPL 9108": 275,
             "TMT Paper A4": 620,
-            "Ultrasound Gel 5kg": 360,
+            "Ultrasound gel 5kg": 360,
             "Ultrasound Roll Sony Type-V": 900,
-            "ECG Paper MAC 1200": 340
+            "ECG Paper Mac 1200": 340
         }
     },
     {
@@ -64,7 +64,7 @@ const BUYERS_DATABASE = [
         "gst": "",
         "custom_prices": {
             "ECG Paper 9108 D": 250,
-            "Ultrasound Gel 5kg": 375,
+            "Ultrasound gel 5kg": 375,
             "TMT Paper A4": 650,
             "ECG Electrode Raxon": 3.4
         }
@@ -75,7 +75,7 @@ const BUYERS_DATABASE = [
         "gst": "",
         "custom_prices": {
             "ECG Electrode Medico": 3.6,
-            "TMT Paper Glossy": 800,
+            "TMT Paper A4 glossy": 800,
             "Examination gloves nitrile": 250,
             "Ultrasound Roll Sony Type-V": 900
         }
@@ -85,10 +85,10 @@ const BUYERS_DATABASE = [
         "address": "#45, Jai Hanuman Nagar,\nSai Baba Temple Road, Opp. Post office,\nArekere, \nBangalore-560076.",
         "gst": "",
         "custom_prices": {
-            "Ultrasound roll Sony type-I": 460,
-            "Ultrasound Gel 5kg": 340,
+            "Ultrasound Roll Sony Type-I": 460,
+            "Ultrasound gel 5kg": 340,
             "TMT Paper A4": 650,
-            "ECG Roll Bionet 210x20": 190,
+            "ECG Paper Bionet 210x20": 190,
             "ECG Electrode Raxon": 3.5
         }
     },
@@ -113,7 +113,7 @@ const BUYERS_DATABASE = [
         "custom_prices": {
             "TMT Paper A4": 550,
             "TMT Electrode Vimed": 3.6,
-            "ECG Roll 6208 view 80x20": 54
+            "ECG Paper BPL 6208view": 54
         }
     },
     {
@@ -128,7 +128,7 @@ const BUYERS_DATABASE = [
         "gst": "29AAGCB6549N1ZY",
         "custom_prices": {
             "EEG Paste Ten20": 1650,
-            "ECG Paper BPL 9108 D": 275,
+            "ECG Paper 9108 D": 275,
             "BPL Defib 57*15 Relife-900": 50
         }
     },
@@ -140,7 +140,7 @@ const BUYERS_DATABASE = [
             "Ultrasound Roll Sony-84s": 460,
             "Ultrasound Roll Sony Type-I": 455,
             "ECG Paper Nihon kohden 210x140": 330,
-            "NST Paper": 190,
+            "NST Paper BPL": 190,
             "Glossy Paper 135gsm": 260,
             "ECG Paper Nihon Kohden 50x100x200": 130
         }
@@ -152,7 +152,7 @@ const BUYERS_DATABASE = [
         "custom_prices": {
             "NuPrep Gel [LOT-1420, 2027-02-01]": 1240,
             "Spirosafe Spirometry [BNO-SLMJA024, DEC 2028]": 7,
-            "ECG Paper MAC 1200": 385,
+            "ECG Paper Mac 1200": 385,
             "Ultrasound Roll Sony Type-I": 445,
             "Garbage Cover Black (large)": 60,
             "Garbage Cover Black (small)": 33,
@@ -169,9 +169,9 @@ const BUYERS_DATABASE = [
         "custom_prices": {
             "ECG Paper Defib 50x20": 40,
             "Ultrasound Gel 250ml": 23,
-            "ECG Paper MAC 1200": 340,
+            "ECG Paper Mac 1200": 340,
             "Ultrasound Roll Sony Type-V": 925,
-            "ECG Paper MAC 400": 175,
+            "ECG Paper Mac 400": 175,
             "NST Paper BPL": 190,
             "TMT Paper A4": 650,
             "PPT Thermal Roll 57x20": 32
@@ -182,10 +182,10 @@ const BUYERS_DATABASE = [
         "address": "#18, Doddakallasandra Indl. Area, \n Kanakapura main road, Uttarahalli Hobli, \n Konankunte cross, \n Bangalore-62 ",
         "gst": "29ABCFA3084B1ZS",
         "custom_prices": {
-            "ECG Paper MAC 1200": 350,
+            "ECG Paper Mac 1200": 350,
             "Nihon Kohden 210x140": 330,
             "Ultrasound Roll Sony Type-I": 470,
-            "ECG Roll 50x20 Defib": 40,
+            "ECG Paper Defib 50x20": 40,
             "NST Paper Philips": 190
         }
     },
@@ -194,7 +194,7 @@ const BUYERS_DATABASE = [
         "address": "#1, Bethal St, HRBR Layout,  2nd block,\n Opp. East gate of Jal Vayu Vihar Kalyan Nagar, \n Kammanahalli, Bangalore-560043",
         "gst": "29ABCFA3084B1ZS",
         "custom_prices": {
-            "Sony UPP 110HG Glossy": 900,
+            "Ultrasound Roll Sony Type-V": 900,
             "ECG Paper Bionet 210x20": 180,
             "Nihon Kohden 210x140": 330
         }
@@ -204,7 +204,7 @@ const BUYERS_DATABASE = [
         "address": "#82&83, Surabhi Nagar,\n JP Nagar 8th Phase, Near BK Circle, \nJambhusavari Dinne Road, \n Bangalore-76 ",
         "gst": "29AKFD7093A12C",
         "custom_prices": {
-            "ECG Paper MAC 400": 175
+            "ECG Paper Mac 400": 175
         }
     },
     {
@@ -213,8 +213,8 @@ const BUYERS_DATABASE = [
         "gst": "",
         "custom_prices": {
             "Ultrasound Roll Sony Type-I": 460,
-            "ECG Paper BPL 9108": 275,
-            "ECG Roll 210x20": 200,
+            "ECG paper BPL 9108": 275,
+            "ECG Paper Bionet 210x20": 200,
             "Maestros CTG Paper (112x100x150sheets)": 180
         }
     },
@@ -225,7 +225,7 @@ const BUYERS_DATABASE = [
         "custom_prices": {
             "ECG Roll 6108T": 40,
             "Ultrasound Roll Sony Type-I": 475,
-            "Ultrasound Gel 5kg": 375
+            "Ultrasound gel 5kg": 375
         }
     },
     {
@@ -240,8 +240,8 @@ const BUYERS_DATABASE = [
         "gst": "",
         "custom_prices": {
             "Ultrasound Roll Sony Type-I": 475,
-            "Ultrasound Gel 5kg": 375,
-            "ECG Paper Mac2000": 360,
+            "Ultrasound gel 5kg": 375,
+            "ECG Paper Mac 2000": 360,
             "ECG Electrode Vimed": 3.75
         }
     },
@@ -250,9 +250,9 @@ const BUYERS_DATABASE = [
         "address": "#3/2, Excelcare Hospital \n 27th Cross, Banashankari 2nd stage, \n Bangalore-560070",
         "gst": "29AAGCE9200M1ZB",
         "custom_prices": {
-            "ECG Paper 9108": 375,
+            "ECG paper BPL 9108": 375,
             "ECG Paper MAC 1200/1600": 1050,
-            "Sony UPP-110HG Glossy": 950
+            "Ultrasound Roll Sony Type-V": 950
         }
     },
     {
@@ -260,9 +260,9 @@ const BUYERS_DATABASE = [
         "address": "Kengeri \n Bangalore",
         "gst": "29BNGPS0853R1Z3",
         "custom_prices": {
-            "ECG Paper GE Mac 1200": 775,
+            "ECG Paper Mac 1200": 775,
             "ECG Gel 5kg": 350,
-            "Ultrasound Gel 5kg": 375,
+            "Ultrasound gel 5kg": 375,
             "Ultrasound Roll Sony Type-I": 450
         }
     },
@@ -271,8 +271,8 @@ const BUYERS_DATABASE = [
         "address": "Opp. Kamakya theatre, Banshankari 3rd stage, \n Bangalore-560085",
         "gst": "",
         "custom_prices": {
-            "TMT Paper 500 sheets": 650,
-            "ECG Electrode": 3.5
+            "TMT Paper A4": 650,
+            "ECG Electrode Raxon": 3.5
         }
     },
     {
@@ -280,9 +280,9 @@ const BUYERS_DATABASE = [
         "address": "#325, 8th main road, 7th cross, \n BTM 2nd Stage, BTM Layout, \n Bangalore-76",
         "gst": "",
         "custom_prices": {
-            "ECG Roll 105x20": 80,
+            "ECG Paper MagicR 105x20": 80,
             "Ultrasound Roll Durico Type-V": 695,
-            "Ultrasound Gel 5kg": 340
+            "Ultrasound gel 5kg": 340
         }
     },
     {
@@ -290,9 +290,9 @@ const BUYERS_DATABASE = [
         "address": "Sri Krishna complex, Gaurav nagar, \n Kothnur Dinne main road, J P Nagar, \n Bangalore- 560078",
         "gst": "",
         "custom_prices": {
-            "ECG Paper 9108D": 270,
+            "ECG Paper 9108 D": 270,
             "Ultrasound Roll Sony Type-I": 500,
-            "Ultrasound Gel 5kg": 370
+            "Ultrasound gel 5kg": 370
         }
     },
     {
@@ -300,12 +300,12 @@ const BUYERS_DATABASE = [
         "address": "403,22nd cross Rd, Sector 2, \n Parangi Palya, BDA Layout, \n HSR Layout,Bengaluru-560102.",
         "gst": "",
         "custom_prices": {
-            "Wax Ribbon 55mmx74 mtr": 320,
+            "Wax Ribbon 55mmx74 mtr [LOT-031068010]": 320,
             "TMT Paper A4": 650,
-            "Ultrasound Gel 5kg": 375,
+            "Ultrasound gel 5kg": 375,
             "Barcode Label 50x25": 300,
             "ECG Electrode Raxon": 3.4,
-            "Ultrasound Roll Durico HGs": 695
+            "Ultrasound Roll Durico Type-V": 695
         }
     },
     {
@@ -313,9 +313,9 @@ const BUYERS_DATABASE = [
         "address": "#2/A, 5th main, 5th cross,3rd block, \n Behind Ganesha temple, \n Nandhini Layout,  \n Bangalore-560096",
         "gst": "29CCZPS1208K1ZT",
         "custom_prices": {
-            "Ultrasound Gel 5kg": 325,
-            "ECG Paper BPL-9108": 175,
-            "ECG Paper BPL 9108D": 185,
+            "Ultrasound gel 5kg": 325,
+            "ECG paper BPL 9108": 175,
+            "ECG Paper 9108 D": 185,
             "ECG Paper Bionet 210x20": 150
         }
     },
@@ -324,7 +324,7 @@ const BUYERS_DATABASE = [
         "address": "No.81,80 Feet Road, New  Friends Colony, \n Koramangala 4th Block, Koamangala, \n Bangalore-560034. ",
         "gst": "",
         "custom_prices": {
-            "Ultrasound Gel 5kg": 350,
+            "Ultrasound gel 5kg": 350,
             "Ultrasound Roll Sony Type-V": 950
         }
     },
@@ -334,7 +334,7 @@ const BUYERS_DATABASE = [
         "gst": "",
         "custom_prices": {
             "Ultrasound Roll Sony Type-I": 460,
-            "ECG Paper MAC 1200": 340
+            "ECG Paper Mac 1200": 340
         }
     },
     {
@@ -342,10 +342,10 @@ const BUYERS_DATABASE = [
         "address": "Girinagar, \n Bangalore",
         "gst": "",
         "custom_prices": {
-            "TMT Paper Glossy": 1000,
+            "TMT Paper A4 glossy": 1000,
             "Ultrasound Roll Sony Type-I": 475,
             "Ultrasound gel 5kg": 350,
-            "ECG Roll 80x20": 58
+            "ECG Paper 80x20": 58
         }
     },
     {
@@ -359,8 +359,8 @@ const BUYERS_DATABASE = [
             "ECG Paper 6108t": 32,
             "Ultrasound Gel 250ml": 20.5,
             "ECG Paper 80x20mm": 43,
-            "ECG Paper 9108": 200,
-            "ECG Paper MAC 1200": 260
+            "ECG paper BPL 9108": 200,
+            "ECG Paper Mac 1200": 260
         }
     },
     {
@@ -369,9 +369,9 @@ const BUYERS_DATABASE = [
         "gst": "",
         "custom_prices": {
             "Mouth piece (Spirometer tubes)": 7,
-            "ECG Electrode": 3.5,
+            "ECG Electrode Raxon": 3.5,
             "ECG paper BPL 9108": 270,
-            "Ultrasound Gel 5kg": 375
+            "Ultrasound gel 5kg": 375
         }
     },
     {
@@ -379,7 +379,7 @@ const BUYERS_DATABASE = [
         "address": "#114/1, Malleshpalya Main road, \n New Tippasandra Post, \n Bangalore-560075",
         "gst": "29AALCM4090Q1ZK",
         "custom_prices": {
-            "ECG Roll Bionet 210x20": 180
+            "ECG Paper Bionet 210x20": 180
         }
     },
     {
@@ -395,7 +395,7 @@ const BUYERS_DATABASE = [
         "address": "1st floor, #72, TSN Arcade, \n 28th main, Beside Karnataka Bank, \n 9th block, Jayanagar,Bangalore-69 ",
         "gst": "",
         "custom_prices": {
-            "Ultrasound Roll Sony type 1": 475,
+            "Ultrasound Roll Sony Type-I": 475,
             "ECG Paper Mac 2000": 340
         }
     },
@@ -425,12 +425,12 @@ const BUYERS_DATABASE = [
         "gst": "",
         "custom_prices": {
             "Ultrasound Gel 250ml": 120,
-            "Ultrasound Gel 5kg": 360,
-            "Gloves Nitrile": 250,
-            "Barcode Label 50x30": 300,
+            "Ultrasound gel 5kg": 360,
+            "Examination gloves nitrile": 250,
+            "Bar Code Label 50mm x 30 mm": 300,
             "Bar code WAX Ribbon 55Mx300mm": 400,
-            "ECG Roll MagicR": 90,
-            "ECG Electrode": 3.6
+            "ECG Paper MagicR 105x20": 90,
+            "ECG Electrode Raxon": 3.6
         }
     },
     {
@@ -452,11 +452,11 @@ const BUYERS_DATABASE = [
         "address": "#760, 7th main, Last bus stop, \n Near Swimming pool, Mahalakshmi Layout, \n Bangalore-86",
         "gst": "29AANCS6488A2ZU",
         "custom_prices": {
-            "ECG Roll 6208 View": 58,
+            "ECG Paper BPL 6208view": 58,
             "Thermal Roll 79x25": 60,
             "Ultrasound Roll Sony Type-I": 470,
             "ECG Paper Philips PageWriter": 280,
-            "Photo Glossy paper 135 gsm (100 nos. Pkt)": 275,
+            "Glossy Paper 135gsm": 275,
             "Barcode Label 50x25 (5000/roll)": 560,
             "Wax Ribbon (110x300mm)": 260
         }
@@ -466,8 +466,8 @@ const BUYERS_DATABASE = [
         "address": "#1133/F, Service Road, \n RPC Layout, Vijayanagar II Stage, \n Bangalore",
         "gst": "29AACCS0856K1Z1",
         "custom_prices": {
-            "ECG Paper GE Mac 2000": 780,
-            "ECG Roll 80x20mm": 58,
+            "ECG Paper Mac 2000": 780,
+            "ECG Paper 80x20mm": 58,
             "NST Paper Corrometrics": 400
         }
     },
@@ -483,7 +483,7 @@ const BUYERS_DATABASE = [
         "gst": "",
         "custom_prices": {
             "Bedrolls 2 kg": 410,
-            "Ultrasound Gel 5kg": 350,
+            "Ultrasound gel 5kg": 350,
             "ECG Paper MagicR 105x20": 84
         }
     },
@@ -501,11 +501,11 @@ const BUYERS_DATABASE = [
         "gst": "29AAICS6819E1Z1",
         "custom_prices": {
             "ECG Gel 250ml": 24,
-            "ECG Electrodes Medico": 4.22,
+            "ECG Electrode Medico": 4.22,
             "ECG Paper Mindray": 340,
             "ECG Paper 50x20": 40,
             "ECG Paper for Philips Defib": 275,
-            "ECG Paper 9108D": 340,
+            "ECG Paper 9108 D": 340,
             "Ultrasound Roll Durico Type-V": 700
         }
     },
@@ -520,10 +520,10 @@ const BUYERS_DATABASE = [
         "address": "1590, Nandi , 1st floor, 1st phase 5th stage,  \n Near SBI bank, BEML Layout,  \n Rajarajeshwari Nagar \n Bangalore-98",
         "gst": "29AAHCN6682M1ZL",
         "custom_prices": {
-            "Ultrasound Roll Sony type 1": 465,
-            "ECG Electrode": 3.5,
+            "Ultrasound Roll Sony Type-I": 465,
+            "ECG Electrode Raxon": 3.5,
             "ECG Roll Bionet": 160,
-            "Ultrasound Gel 5kg": 350
+            "Ultrasound gel 5kg": 350
         }
     },
     {
@@ -540,12 +540,12 @@ const BUYERS_DATABASE = [
         "gst": "29AAGCT7442Q1ZG",
         "custom_prices": {
             "EEG Paste Ten20": 1745,
-            "ECG Paper MAC 1200 GE": 825,
-            "Glossy Paper A-4": 208,
-            "ECG Paper BPL 9108D": 330,
-            "Ultrasound Gel 5kg": 360,
+            "ECG Paper Mac 1200": 825,
+            "Glossy Paper 135gsm": 208,
+            "ECG Paper 9108 D": 330,
+            "Ultrasound gel 5kg": 360,
             "TMT Paper A4 glossy": 1030,
-            "ECG Paper MAC 2000": 825
+            "ECG Paper Mac 2000": 825
         }
     },
     {
@@ -554,7 +554,7 @@ const BUYERS_DATABASE = [
         "gst": "29AABFY3436F1Z3",
         "custom_prices": {
             "Garbage Cover Black (Ex. Large)": 75,
-            "Garbage Cover Black (Small)": 35,
+            "Garbage Cover Black (small)": 35,
             "Garbage Cover Red (Large)": 130,
             "Garbage Cover yellow (Large)": 130,
             "Garbage Cover yellow (small)": 130,
@@ -569,7 +569,7 @@ const BUYERS_DATABASE = [
             "ECG paper BPL 9108": 270,
             "ECG Roll Bionet": 190,
             "TMT Paper A4": 650,
-            "Ultrasound Gel 5kg": 375,
+            "Ultrasound gel 5kg": 375,
             "ECG Paper BPL 6208view": 58,
             "ECG Electrode Raxon": 3.4
         }
@@ -682,13 +682,7 @@ const PRODUCTS_DATABASE = [
         "price": 55,
         "cost_price": 0
     },
-    {
-        "name": "ECG Paper 80x20mm",
-        "hsn": "48119099",
-        "gst": 18,
-        "price": 43,
-        "cost_price": 0
-    },
+
 
     {
         "name": "ECG Paper 9108 D",
@@ -1097,6 +1091,34 @@ const PRODUCTS_DATABASE = [
         "gst": 18,
         "price": 100,
         "cost_price": 65
+    },
+    {
+        "name": "TMT Electrode Vimed",
+        "hsn": "90189011",
+        "gst": 5,
+        "price": 4.5,
+        "cost_price": 0
+    },
+    {
+        "name": "ECG Electrode Vimed",
+        "hsn": "90189011",
+        "gst": 5,
+        "price": 4.5,
+        "cost_price": 0
+    },
+    {
+        "name": "ECG Paper Mac 2000",
+        "hsn": "48119099",
+        "gst": 18,
+        "price": 380,
+        "cost_price": 0
+    },
+    {
+        "name": "ECG Paper Mac 2000 GE",
+        "hsn": "48119099",
+        "gst": 18,
+        "price": 800,
+        "cost_price": 0
     }
 ];
 

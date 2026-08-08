@@ -247,6 +247,150 @@
         @media (max-width: 400px) {
             .rev-grid { grid-template-columns: 1fr; }
         }
+
+        /* ── Buyer Profitability Analyzer styles ── */
+        .analyzer-card {
+            background: #faf8f5 !important;
+            border: 1px solid rgba(0, 0, 0, 0.07) !important;
+            border-radius: 6px !important;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+        }
+        .analyzer-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .analyzer-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #7a6352;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .select-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+        }
+        #buyerSelect {
+            width: 100%;
+            padding: 12px 16px;
+            font-family: 'Outfit', 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #2c1a0e;
+            background: #faf8f5;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            border-radius: 6px;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        #buyerSelect:focus {
+            outline: none;
+            border-color: #c1603c;
+            box-shadow: 0 0 0 3px rgba(193, 96, 60, 0.15);
+        }
+        .select-wrapper::after {
+            content: '▾';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7a6352;
+            pointer-events: none;
+            font-size: 1.1rem;
+        }
+        .analyzer-details {
+            border-top: 1px solid rgba(0, 0, 0, 0.07);
+            padding-top: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .analyzer-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 640px) {
+            .analyzer-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+        .metric-card {
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 6px;
+            padding: 16px;
+            text-align: center;
+        }
+        .metric-val {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #2c1a0e;
+            margin-top: 4px;
+        }
+        .metric-val.profit {
+            color: #10b981;
+        }
+        .metric-val.pct {
+            color: #c1603c;
+        }
+        .metric-lbl {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #7a6352;
+            text-transform: uppercase;
+        }
+        
+        .analyzer-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid rgba(0, 0, 0, 0.07);
+            border-radius: 6px;
+            background: #faf8f5;
+        }
+        .analyzer-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+        .analyzer-table th, .analyzer-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+            color: #2c1a0e;
+        }
+        .analyzer-table th {
+            background: rgba(0, 0, 0, 0.02);
+            font-weight: 700;
+            color: #7a6352;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+        }
+        .analyzer-table tr:last-child td {
+            border-bottom: none;
+        }
+        .analyzer-table td.num {
+            font-family: monospace;
+            font-weight: 600;
+        }
+        .analyzer-table td.profit-pct-cell {
+            font-weight: 700;
+            color: #10b981;
+        }
+        .analyzer-table td.profit-pct-cell.negative {
+            color: #ef4444;
+        }
     </style>
     <script src="catalog.js"></script>
     <script src="supabase-config.js"></script>
@@ -348,11 +492,27 @@
             const dateStr = bill.invoice_date || bill.created_at;
             revTotal += total;
 
-            // Calculate profit for this bill
+            // Calculate profit for this bill and collect buyer stats
             let billProfit = 0;
+            if (!window.globalBuyerStats) window.globalBuyerStats = {};
+            if (!window.globalBuyerStats[buyer]) {
+                window.globalBuyerStats[buyer] = {
+                    revenue: 0,
+                    profit: 0,
+                    items: {}
+                };
+            }
+            window.globalBuyerStats[buyer].revenue += total;
+
             if (Array.isArray(bill.items) && bill.items.length > 0) {
                 bill.items.forEach(item => {
-                    const pName = (item.desc || item.description || item.name || '').trim();
+                    let pName = (item.desc || item.description || item.name || '').trim();
+                    if (typeof PRODUCTS_DATABASE !== 'undefined' && Array.isArray(PRODUCTS_DATABASE)) {
+                        const matchedProduct = PRODUCTS_DATABASE.find(p => p.name.trim().toLowerCase() === pName.toLowerCase());
+                        if (matchedProduct) {
+                            pName = matchedProduct.name;
+                        }
+                    }
                     const qty = parseFloat(item.qty || item.quantity || 0) || 0;
                     const rate = parseFloat(item.rate || item.price || 0) || 0;
                     
@@ -367,7 +527,21 @@
                         }
                     }
                     
-                    billProfit += qty * (rate - cost);
+                    const itemProfit = qty * (rate - cost);
+                    billProfit += itemProfit;
+
+                    // Aggregate for buyer details
+                    window.globalBuyerStats[buyer].profit += itemProfit;
+                    if (!window.globalBuyerStats[buyer].items[pName]) {
+                        window.globalBuyerStats[buyer].items[pName] = {
+                            qty: 0,
+                            revenue: 0,
+                            profit: 0
+                        };
+                    }
+                    window.globalBuyerStats[buyer].items[pName].qty += qty;
+                    window.globalBuyerStats[buyer].items[pName].revenue += (qty * rate);
+                    window.globalBuyerStats[buyer].items[pName].profit += itemProfit;
                 });
             } else {
                 // If it is a manual bill without items, we assume profit is 0 (or estimate 0)
@@ -401,7 +575,13 @@
             // Product qty per buyer & overall
             if (Array.isArray(bill.items)) {
                 bill.items.forEach(item => {
-                    const pName = (item.desc || item.description || item.name || 'Unknown Item').trim();
+                    let pName = (item.desc || item.description || item.name || 'Unknown Item').trim();
+                    if (typeof PRODUCTS_DATABASE !== 'undefined' && Array.isArray(PRODUCTS_DATABASE)) {
+                        const matchedProduct = PRODUCTS_DATABASE.find(p => p.name.trim().toLowerCase() === pName.toLowerCase());
+                        if (matchedProduct) {
+                            pName = matchedProduct.name;
+                        }
+                    }
                     const qty = parseFloat(item.qty || item.quantity || 0) || 0;
 
                     if (!buyerProductQty[buyer]) buyerProductQty[buyer] = {};
@@ -470,6 +650,26 @@
                 <div style="font-size:0.95rem; font-weight:700; color:#f97316; margin-top:6px;">Profit: ${fmt(profitTotal)} (${marginTotal}%)</div>
                 <div class="rev-card-sub">${bills.length} bills · ${topBuyers.length} buyers</div>
             </div>
+        </div>`;
+
+        // ── Buyer Profitability Analyzer Dropdown ──
+        const sortedBuyersForDropdown = Object.keys(window.globalBuyerStats || {}).sort((a, b) => a.localeCompare(b));
+        let dropdownOptions = '<option value="">-- Select a Place / Buyer --</option>';
+        sortedBuyersForDropdown.forEach(buyerName => {
+            dropdownOptions += `<option value="${escapeHtml(buyerName)}">${escapeHtml(buyerName)}</option>`;
+        });
+
+        html += `<div class="section-heading">Buyer Profitability Analyzer</div>
+        <div class="analyzer-card">
+            <div class="analyzer-controls">
+                <label for="buyerSelect" class="analyzer-label">Select a Place / Buyer</label>
+                <div class="select-wrapper">
+                    <select id="buyerSelect" onchange="handleBuyerSelect(this.value)">
+                        ${dropdownOptions}
+                    </select>
+                </div>
+            </div>
+            <div id="analyzerDetails" class="analyzer-details" style="display: none;"></div>
         </div>`;
 
         // ── Monthly Breakdown ──
@@ -594,6 +794,78 @@
                 });
             });
         }
+    }
+
+    // ── Buyer Profitability Analyzer select handler ──
+    function handleBuyerSelect(buyerName) {
+        const detailsDiv = document.getElementById('analyzerDetails');
+        if (!buyerName || !window.globalBuyerStats || !window.globalBuyerStats[buyerName]) {
+            detailsDiv.style.display = 'none';
+            detailsDiv.innerHTML = '';
+            return;
+        }
+        
+        const stats = window.globalBuyerStats[buyerName];
+        const overallMargin = stats.revenue > 0 ? ((stats.profit / stats.revenue) * 100).toFixed(1) : '0.0';
+        
+        // Generate billed items breakdown list
+        let itemsHtml = '';
+        const sortedItems = Object.entries(stats.items).sort((a, b) => b[1].revenue - a[1].revenue);
+        
+        if (sortedItems.length > 0) {
+            sortedItems.forEach(([pName, itemData]) => {
+                const itemMargin = itemData.revenue > 0 ? ((itemData.profit / itemData.revenue) * 100).toFixed(1) : '0.0';
+                const isNegative = parseFloat(itemMargin) < 0;
+                
+                itemsHtml += `
+                    <tr>
+                        <td style="font-weight: 600;">${escapeHtml(pName)}</td>
+                        <td class="num">${itemData.qty}</td>
+                        <td class="num">${fmt(itemData.revenue)}</td>
+                        <td class="num">${fmt(itemData.profit)}</td>
+                        <td class="num profit-pct-cell ${isNegative ? 'negative' : ''}">${itemMargin}%</td>
+                    </tr>
+                `;
+            });
+        } else {
+            itemsHtml = `<tr><td colspan="5" style="text-align: center; color: #7a6352;">No items billed.</td></tr>`;
+        }
+        
+        detailsDiv.innerHTML = `
+            <div class="analyzer-metrics">
+                <div class="metric-card">
+                    <div class="metric-lbl">Total Billed Revenue</div>
+                    <div class="metric-val">${fmt(stats.revenue)}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-lbl">Overall Profit</div>
+                    <div class="metric-val profit">${fmt(stats.profit)}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-lbl">Profit Margin</div>
+                    <div class="metric-val pct">${overallMargin}%</div>
+                </div>
+            </div>
+            
+            <div class="analyzer-label" style="margin-bottom: 12px; margin-top: 10px;">Billed Items & Profitability</div>
+            <div class="analyzer-table-wrapper">
+                <table class="analyzer-table">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Qty</th>
+                            <th>Revenue</th>
+                            <th>Profit</th>
+                            <th>Profit %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itemsHtml}
+                    </tbody>
+                </table>
+            </div>
+        `;
+        detailsDiv.style.display = 'block';
     }
 
     function goBack() {

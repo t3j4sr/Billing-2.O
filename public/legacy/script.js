@@ -397,7 +397,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- ADD ITEM LOGIC ---
     addItemBtn.addEventListener('click', () => {
-        const desc = itemDesc.value.trim();
+        let desc = itemDesc.value.trim();
         const hsn = itemHsn.value.trim();
         const qty = parseFloat(itemQty.value) || 0;
         const unit = itemUnit ? itemUnit.value : 'nos.';
@@ -411,12 +411,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const amount = qty * rate;
 
-        // Lookup cost price from PRODUCTS_DATABASE to calculate profit later
+        // Lookup cost price from PRODUCTS_DATABASE to calculate profit later and normalize casing
         let cost_price = 0;
         if (typeof PRODUCTS_DATABASE !== 'undefined' && Array.isArray(PRODUCTS_DATABASE)) {
             const product = PRODUCTS_DATABASE.find(p => p.name.trim().toLowerCase() === desc.trim().toLowerCase());
             if (product) {
                 cost_price = product.cost_price || 0;
+                desc = product.name; // Normalize standard product name casing
             }
         }
 

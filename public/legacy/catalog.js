@@ -11,6 +11,9 @@ const HSN_GST_MAP = {
     "96121090": 18,
     "48219010": 18,
     "4810": 18,
+    "5803": 12,
+    "4823": 18,
+    "4803": 18,
 };
 
 const BUYERS_DATABASE = [
@@ -410,6 +413,20 @@ const BUYERS_DATABASE = [
         }
     },
     {
+        "name": "M/s. Care Medicaids",
+        "address": "#38/A, Sriranganagara, 3rd cross, \n Near 100ft road, Banashankari 3rd stage,\n Bangalore-560085",
+        "gst": "29AQZPV9003F1Z1",
+        "custom_prices": {
+            "ECG Roll 110x20": 90,
+            "ECG Paper 9108D": 185,
+            "Ultrasound Gel 5kg": 340,
+            "ECG Gel 5kg": 340,
+            "ECG Roll Bionet": 150,
+
+        }
+    },
+
+    {
         "name": "Rakshitha Diagnostic Centre",
         "address": "Near Jayaprakash Narayan Park, \n Pipeline road, Vijayanagar, \n Bangalore-560040",
         "gst": "",
@@ -417,6 +434,16 @@ const BUYERS_DATABASE = [
             "Ultrasound Roll Sony Type-I": 460,
             "Ultrasound gel 5kg": 350,
             "ECG Paper 80x20": 55
+        }
+    },
+    {
+        "name": "Aura Diagnostics",
+        "address": "Opp to Avalhalli, BDA Park bus stop, \n Above HDFC Bank \n Girinagar \n Bangalore-560085",
+        "gst": "",
+        "custom_prices": {
+            "Glossy Paper 135gsm": 275,
+            "Ultrasound gel 5kg": 365,
+
         }
     },
     {
@@ -572,6 +599,78 @@ const BUYERS_DATABASE = [
             "Ultrasound gel 5kg": 375,
             "ECG Paper BPL 6208view": 58,
             "ECG Electrode Raxon": 3.4
+        }
+    },
+    {
+        "name": "Surya Residency",
+        "address": "Uttarahalli main road\nBangalore-61",
+        "gst": "",
+        "custom_prices": {
+            "Examination Gloves": 225
+        }
+    },
+    {
+        "name": "Apoorva Omega Diagnostics and Healthcare",
+        "address": "1st Floor Angada Building,\nKanakapura Road,\nThalagattapura,\nBengaluru-560062.",
+        "gst": "",
+        "custom_prices": {
+            "Photo Glossy paper JMD 135gsm (100 sheets)": 250,
+            "ECG Roll Bionet": 200,
+            "Ultrasound Gel 5kg": 360
+        }
+    },
+    {
+        "name": "Kshema Multi-Speciality Hospital",
+        "address": "#3.52/1,24th main road,\nJ P Nagar,5th phase,\nBengaluru-78",
+        "gst": "",
+        "custom_prices": {
+            "Ultrasound Roll Sony Type-I": 485
+        }
+    },
+    {
+        "name": "Neighbourhood Hosp.Pharma (J.P Nagar)",
+        "address": "#9, Wilson Garden hbs, RBI Layout,\nKothanoor main, J.P Nagar 7th phase\nBangalore-78",
+        "gst": "29AADCN8686R1Z7",
+        "custom_prices": {
+            "Ultrasound Roll Sony Type-I": 475,
+            "ECG Paper MAC 1200": 350,
+            "ECG Paper Philips Page writer(100 sheets)": 250,
+            "PPT Roll 78x50": 95
+        }
+    },
+    {
+        "name": "New Marvell Healthcare and Diagnostic",
+        "address": "#21/1A,First floor,MS Plaza\nGottigere,Above Chroma Showroom\nBannerghatta Road,560076",
+        "gst": "",
+        "custom_prices": {
+            "Glossy Paper 135gsm (4803)": 250
+        }
+    },
+    {
+        "name": "Pathway Hospital",
+        "address": "#1280, survey number 30/2,\nUttarahalli-Kengari main road,\nChennasandra,\nBangalore-98",
+        "gst": "29AALCP6729P1ZD",
+        "custom_prices": {
+            "PPT Thermal Roll 55x20mm": 36,
+            "Ultrasound Roll Sony Type-I": 475
+        }
+    },
+    {
+        "name": "Raksha Hospital",
+        "address": "AGS Layout\nBengaluru.",
+        "gst": "",
+        "custom_prices": {
+            "ECG Paper 9108": 275
+        }
+    },
+    {
+        "name": "Tattva Diagnostic Solutions",
+        "address": "#7, Muddinapalya main road,\nGroud D Layout, Annapurneshwari nagar,\nBangalore-560091",
+        "gst": "29ABFCS4562E2Z5",
+        "custom_prices": {
+            "ECG Roll 6208 view": 63,
+            "TMT Paper A4": 620,
+            "ECG Paper MAC 400": 185
         }
     }
 ];
@@ -1119,6 +1218,76 @@ const PRODUCTS_DATABASE = [
         "gst": 18,
         "price": 800,
         "cost_price": 0
+    },
+    {
+        "name": "Photo Glossy paper JMD 135gsm (100 sheets)",
+        "hsn": "4811",
+        "gst": 18,
+        "price": 250,
+        "cost_price": 0
+    },
+    {
+        "name": "Ultrasound Gel 5kg",
+        "hsn": "30067000",
+        "gst": 5,
+        "price": 360,
+        "cost_price": 235
+    },
+    {
+        "name": "ECG Paper MAC 1200",
+        "hsn": "4811",
+        "gst": 18,
+        "price": 350,
+        "cost_price": 190
+    },
+    {
+        "name": "ECG Paper Philips Page writer(100 sheets)",
+        "hsn": "4811",
+        "gst": 18,
+        "price": 250,
+        "cost_price": 0
+    },
+    {
+        "name": "PPT Roll 78x50",
+        "hsn": "4823",
+        "gst": 18,
+        "price": 95,
+        "cost_price": 0
+    },
+    {
+        "name": "Glossy Paper 135gsm (4803)",
+        "hsn": "4803",
+        "gst": 18,
+        "price": 250,
+        "cost_price": 185
+    },
+    {
+        "name": "PPT Thermal Roll 55x20mm",
+        "hsn": "48119099",
+        "gst": 18,
+        "price": 36,
+        "cost_price": 0
+    },
+    {
+        "name": "ECG Paper 9108",
+        "hsn": "4811",
+        "gst": 18,
+        "price": 275,
+        "cost_price": 130
+    },
+    {
+        "name": "ECG Roll 6208 view",
+        "hsn": "4811",
+        "gst": 18,
+        "price": 63,
+        "cost_price": 30
+    },
+    {
+        "name": "ECG Paper MAC 400",
+        "hsn": "4811",
+        "gst": 18,
+        "price": 185,
+        "cost_price": 100
     }
 ];
 

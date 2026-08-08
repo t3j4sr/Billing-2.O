@@ -209,6 +209,56 @@ const BUYERS_DATABASE = [
         name: "Diagnostic Point",
         address: "Konankunte cross,\n Bangalore",
     },
+    {
+        name: "M/s. Care Medicaids",
+        address: "#38/A, Sriranganagara, 3rd cross, \n Near 100ft road, Banashankari 3rd stage,\n Bangalore-560085",
+        gst: " 29AQZPV9003F1Z1"
+    },
+    {
+        name: "Aura Diagnostics",
+        address: "Opp to Avalhalli, BDA Park bus stop, \n Above HDFC Bank \n Girinagar \n Bangalore-560085",
+        gst: "",
+    },
+    {
+        name: "Surya Residency",
+        address: "Uttarahalli main road\nBangalore-61",
+        gst: ""
+    },
+    {
+        name: "Apoorva Omega Diagnostics and Healthcare",
+        address: "1st Floor Angada Building,\nKanakapura Road,\nThalagattapura,\nBengaluru-560062.",
+        gst: ""
+    },
+    {
+        name: "Kshema Multi-Speciality Hospital",
+        address: "#3.52/1,24th main road,\nJ P Nagar,5th phase,\nBengaluru-78",
+        gst: ""
+    },
+    {
+        name: "Neighbourhood Hosp.Pharma (J.P Nagar)",
+        address: "#9, Wilson Garden hbs, RBI Layout,\nKothanoor main, J.P Nagar 7th phase\nBangalore-78",
+        gst: "29AADCN8686R1Z7"
+    },
+    {
+        name: "New Marvell Healthcare and Diagnostic",
+        address: "#21/1A,First floor,MS Plaza\nGottigere,Above Chroma Showroom\nBannerghatta Road,560076",
+        gst: ""
+    },
+    {
+        name: "Pathway Hospital",
+        address: "#1280, survey number 30/2,\nUttarahalli-Kengari main road,\nChennasandra,\nBangalore-98",
+        gst: "29AALCP6729P1ZD"
+    },
+    {
+        name: "Raksha Hospital",
+        address: "AGS Layout\nBengaluru.",
+        gst: ""
+    },
+    {
+        name: "Tattva Diagnostic Solutions",
+        address: "#7, Muddinapalya main road,\nGroud D Layout, Annapurneshwari nagar,\nBangalore-560091",
+        gst: "29ABFCS4562E2Z5"
+    }
 ];
 
 

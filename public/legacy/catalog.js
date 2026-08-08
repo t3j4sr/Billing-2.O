@@ -23,7 +23,8 @@ const BUYERS_DATABASE = [
             "ECG Paper 9108": 275,
             "TMT Paper A4": 620,
             "Ultrasound Roll Sony Type-I": 450,
-            "PPT Thermal Roll 55x20": 40
+            "PPT Thermal Roll 55x20": 40,
+            "EEG Paste Ten20": 1650
         }
     },
     {
@@ -31,7 +32,7 @@ const BUYERS_DATABASE = [
         "address": "#412,SHOP NO,13&14,\n Kosigehalli Mian Road, Ayyappa Nagar, \nBangalore-560036.",
         "gst": "",
         "custom_prices": {
-            "ECG Electrode Raxon": 3.5,
+            "ECG Electrode Raxon": 3.75,
             "ECG Roll 106x20 Magic R": 72
         }
     },
@@ -52,7 +53,7 @@ const BUYERS_DATABASE = [
         "address": "#6/63, 59th cross, 4th block,\n Rajajinagar, Opp MEI Polytechnic, \nBangalore-10",
         "gst": "29AAICA9499C1Z5",
         "custom_prices": {
-            "Ultrasound Roll Sony Type-I": 460,
+            "Ultrasound Roll Sony Type-I": 475,
             "NST Paper Huntleigh": 275,
             "ECG Roll Bionet": 180
         }
@@ -587,8 +588,8 @@ const PRODUCTS_DATABASE = [
         "name": "MedRub Sanitizer 5L",
         "hsn": "38089400",
         "gst": 18,
-        "price": 710,
-        "cost_price": 600
+        "price": 890,
+        "cost_price": 750
     },
     {
         "name": "Bar code WAX Ribbon 55Mx300mm",
@@ -641,7 +642,7 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "ECG Electrode Medico",
-        "hsn": "9018",
+        "hsn": "90189011",
         "gst": 5,
         "price": 4.22,
         "cost_price": 0
@@ -655,14 +656,14 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "ECG Gel 5kg",
-        "hsn": "3006",
+        "hsn": "30067000",
         "gst": 5,
         "price": 350,
         "cost_price": 235
     },
     {
         "name": "ECG Paper 50x20",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 40,
         "cost_price": 0
@@ -688,13 +689,7 @@ const PRODUCTS_DATABASE = [
         "price": 43,
         "cost_price": 0
     },
-    {
-        "name": "ECG Paper 9108",
-        "hsn": "4811",
-        "gst": 18,
-        "price": 375,
-        "cost_price": 0
-    },
+
     {
         "name": "ECG Paper 9108 D",
         "hsn": "48119099",
@@ -704,7 +699,7 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "ECG Paper Bionet 210x20",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 180,
         "cost_price": 0
@@ -732,7 +727,7 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "ECG Paper for Philips Defib",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 275,
         "cost_price": 0
@@ -774,7 +769,7 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "ECG Paper Mindray",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 340,
         "cost_price": 0
@@ -788,7 +783,7 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "ECG Paper Nihon Kohden 50x100x200",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 130,
         "cost_price": 0
@@ -816,7 +811,7 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "EEG Paste Ten20",
-        "hsn": "3006",
+        "hsn": "90183990",
         "gst": 5,
         "price": 1745,
         "cost_price": 0
@@ -931,15 +926,9 @@ const PRODUCTS_DATABASE = [
         "hsn": "48119099",
         "gst": 18,
         "price": 270,
-        "cost_price": 0
+        "cost_price": 185
     },
-    {
-        "name": "Glossy Paper A-4",
-        "hsn": "48119099",
-        "gst": 18,
-        "price": 208,
-        "cost_price": 0
-    },
+
     {
         "name": "Glossy Paper KENT 180gsm",
         "hsn": "4810",
@@ -971,7 +960,7 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "NST Paper BPL",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 190,
         "cost_price": 0
@@ -985,7 +974,7 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "NST Paper Huntleigh",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 275,
         "cost_price": 0
@@ -1006,14 +995,14 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "PPT Thermal Roll 55x20",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 40,
         "cost_price": 0
     },
     {
         "name": "PPT Thermal Roll 57x20",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 32,
         "cost_price": 0
@@ -1034,7 +1023,7 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "TMT Paper A4",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 650,
         "cost_price": 380
@@ -1069,10 +1058,10 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "Ultrasound Roll Durico Type-V",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 700,
-        "cost_price": 0
+        "cost_price": 750
     },
     {
         "name": "Ultrasound Roll Sony Type-I",
@@ -1097,7 +1086,7 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "Wax Ribbon (110x300mm)",
-        "hsn": "961210",
+        "hsn": "96121090",
         "gst": 18,
         "price": 260,
         "cost_price": 0

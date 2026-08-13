@@ -431,8 +431,8 @@ const BUYERS_DATABASE = [
         "address": "Near Jayaprakash Narayan Park, \n Pipeline road, Vijayanagar, \n Bangalore-560040",
         "gst": "",
         "custom_prices": {
-            "Ultrasound Roll Sony Type-I": 460,
-            "Ultrasound gel 5kg": 350,
+            "Ultrasound Roll Sony Type-I": 480,
+            "Ultrasound gel 5kg": 375,
             "ECG Paper 80x20": 55
         }
     },
@@ -606,7 +606,7 @@ const BUYERS_DATABASE = [
         "address": "Uttarahalli main road\nBangalore-61",
         "gst": "",
         "custom_prices": {
-            "Examination Gloves": 225
+            "Examination gloves nitrile": 225
         }
     },
     {
@@ -1154,7 +1154,7 @@ const PRODUCTS_DATABASE = [
         "hsn": "48119099",
         "gst": 18,
         "price": 700,
-        "cost_price": 750
+        "cost_price": 636
     },
     {
         "name": "Ultrasound Roll Sony Type-I",

@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- STATE ---
     let items = [];
     let igstMode = false; // false = CGST+SGST (default), true = IGST
+    let showAllFromCatalog = false;
 
     // --- DIRTY STATE (Phase 3) ---
     // billIsDirty = true  → unsaved changes exist; print should warn
@@ -307,21 +308,43 @@ document.addEventListener('DOMContentLoaded', () => {
             ? BUYERS_DATABASE.find(b => b.name.toLowerCase() === currentBuyer.toLowerCase())
             : null;
             
+        const allProducts = Array.isArray(PRODUCTS_DATABASE) ? [...PRODUCTS_DATABASE] : [];
+
         if (buyer && buyer.custom_prices) {
-            // Return only items that have custom prices for this buyer
-            return Object.entries(buyer.custom_prices).map(([name, price]) => {
-                const p = PRODUCTS_DATABASE.find(prod => prod.name === name);
-                return {
-                    name: name,
-                    hsn: p ? p.hsn : "",
-                    gst: p ? p.gst : undefined,
-                    price: price
-                };
+            const customPrices = buyer.custom_prices;
+            const matchedKeys = new Set();
+            
+            // Map existing products in database to custom prices if available
+            const productsWithCustomPrices = allProducts.map(p => {
+                const matchedKey = Object.keys(customPrices).find(k => k.toLowerCase() === p.name.toLowerCase());
+                if (matchedKey) {
+                    matchedKeys.add(matchedKey.toLowerCase());
+                    return {
+                        ...p,
+                        price: customPrices[matchedKey]
+                    };
+                }
+                return p;
             });
+            
+            // Add any custom price items that are NOT in PRODUCTS_DATABASE
+            const extraCustomProducts = [];
+            for (const [name, price] of Object.entries(customPrices)) {
+                if (!matchedKeys.has(name.toLowerCase())) {
+                    const p = PRODUCTS_DATABASE.find(prod => prod.name.toLowerCase() === name.toLowerCase());
+                    extraCustomProducts.push({
+                        name: name,
+                        hsn: p ? p.hsn : "",
+                        gst: p ? p.gst : undefined,
+                        price: price
+                    });
+                }
+            }
+            
+            return [...productsWithCustomPrices, ...extraCustomProducts];
         }
         
-        // If buyer is not selected, or not found, return the full PRODUCTS_DATABASE as fallback
-        return Array.isArray(PRODUCTS_DATABASE) ? PRODUCTS_DATABASE : [];
+        return allProducts;
     }
 
     function showProducts(filter = '') {
@@ -330,21 +353,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
         productDropdown.innerHTML = '';
 
-        const matches = query
-            ? availableProducts.filter(p => p.name.toLowerCase().includes(query))
-            : availableProducts;
-
         // Resolve current buyer to check for custom prices
         const currentBuyerName = buyerInput.value.trim().replace(/\s+/g, ' ');
         const buyer = (typeof BUYERS_DATABASE !== 'undefined') 
             ? BUYERS_DATABASE.find(b => b.name.trim().toLowerCase() === currentBuyerName.toLowerCase()) 
             : null;
 
+        const buyerHasCustomPrices = !!(buyer && buyer.custom_prices);
+        let matches = availableProducts;
+
+        if (buyerHasCustomPrices && !showAllFromCatalog) {
+            // Get only the buyer's custom priced items
+            const customPrices = buyer.custom_prices;
+            matches = availableProducts.filter(p => {
+                const matchedKey = Object.keys(customPrices).find(k => k.toLowerCase() === p.name.toLowerCase());
+                return !!matchedKey;
+            });
+        }
+
+        // Apply typing query filter if present
+        if (query) {
+            matches = matches.filter(p => p.name.toLowerCase().includes(query));
+        }
+
         if (matches.length > 0) {
             matches.forEach(product => {
                 // Find custom price or fallback
-                const customPrice = (buyer && buyer.custom_prices) ? buyer.custom_prices[product.name] : undefined;
-                const sellingPrice = customPrice !== undefined ? customPrice : product.price;
+                let sellingPrice = product.price;
+                if (buyer && buyer.custom_prices) {
+                    const matchedKey = Object.keys(buyer.custom_prices).find(k => k.toLowerCase() === product.name.toLowerCase());
+                    if (matchedKey) {
+                        sellingPrice = buyer.custom_prices[matchedKey];
+                    }
+                }
 
                 const item = document.createElement('div');
                 item.className = 'autocomplete-item';
@@ -366,12 +407,30 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     productDropdown.style.display = 'none';
+                    showAllFromCatalog = false; // Reset state upon selection
 
                     // Focus next field (Quantity)
                     itemQty.focus();
                 });
                 productDropdown.appendChild(item);
             });
+        }
+
+        // If showAllFromCatalog is false, and the buyer has custom prices, show the special button
+        if (buyerHasCustomPrices && !showAllFromCatalog) {
+            const showAllBtn = document.createElement('div');
+            showAllBtn.className = 'autocomplete-item show-all-btn';
+            showAllBtn.innerHTML = `🔍 Search entire database catalog...`;
+            showAllBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent closing dropdown
+                showAllFromCatalog = true;
+                showProducts(itemDesc.value); // Re-render dropdown with all products!
+                itemDesc.focus(); // Keep input focused
+            });
+            productDropdown.appendChild(showAllBtn);
+        }
+
+        if (matches.length > 0 || (buyerHasCustomPrices && !showAllFromCatalog)) {
             productDropdown.style.display = 'block';
         } else {
             productDropdown.style.display = 'none';
@@ -379,19 +438,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     itemDesc.addEventListener('input', () => {
+        if (!itemDesc.value.trim()) {
+            showAllFromCatalog = false;
+        }
         showProducts(itemDesc.value);
     });
 
     itemDesc.addEventListener('focus', () => {
         if (!itemDesc.value) {
-            showProducts();
+            showAllFromCatalog = false;
         }
+        showProducts(itemDesc.value);
     });
 
     // Close product dropdown on click outside
     document.addEventListener('click', (e) => {
         if (!itemDesc.contains(e.target) && !productDropdown.contains(e.target)) {
             productDropdown.style.display = 'none';
+            showAllFromCatalog = false;
         }
     });
 

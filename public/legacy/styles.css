@@ -1805,6 +1805,21 @@ button:disabled {
     text-overflow: ellipsis;
 }
 
+.autocomplete-item.show-all-btn {
+    text-align: center;
+    background: var(--accent-glow);
+    color: var(--accent-color);
+    font-weight: 700;
+    border-top: 1px dashed var(--accent-color);
+    font-size: 0.85rem;
+    padding: 12px;
+}
+
+.autocomplete-item.show-all-btn:hover {
+    background: rgba(193, 96, 60, 0.15);
+    color: var(--accent-color);
+}
+
 /* ========================================
    PRINT STYLES
    ======================================== */

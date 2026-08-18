@@ -171,6 +171,7 @@ async function saveBillToDatabase() {
 
         // --- COLLECT DATA ---
         const billData = {
+            id: window.billSavedId || null,
             billNumber: getVal('billNumber'),
             invoiceNo: getVal('invoiceNo'),   // formatted invoice number e.g. "21/26-27"
             buyerName: getVal('buyerName'),

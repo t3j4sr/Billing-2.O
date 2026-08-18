@@ -518,13 +518,16 @@
                     
                     // Lookup cost price
                     let cost = 0;
-                    if (item.cost_price !== undefined) {
-                        cost = parseFloat(item.cost_price) || 0;
-                    } else if (typeof PRODUCTS_DATABASE !== 'undefined' && Array.isArray(PRODUCTS_DATABASE)) {
+                    let foundInCatalog = false;
+                    if (typeof PRODUCTS_DATABASE !== 'undefined' && Array.isArray(PRODUCTS_DATABASE)) {
                         const p = PRODUCTS_DATABASE.find(p => p.name.trim().toLowerCase() === pName.toLowerCase());
                         if (p) {
                             cost = parseFloat(p.cost_price) || 0;
+                            foundInCatalog = true;
                         }
+                    }
+                    if (!foundInCatalog && item.cost_price !== undefined) {
+                        cost = parseFloat(item.cost_price) || 0;
                     }
                     
                     const itemProfit = qty * (rate - cost);

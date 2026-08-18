@@ -263,7 +263,7 @@ const BUYERS_DATABASE = [
         "address": "Kengeri \n Bangalore",
         "gst": "29BNGPS0853R1Z3",
         "custom_prices": {
-            "ECG Paper Mac 1200": 775,
+            "ECG Paper Mac 1200 GE Original": 775,
             "ECG Gel 5kg": 350,
             "Ultrasound gel 5kg": 375,
             "Ultrasound Roll Sony Type-I": 450
@@ -765,7 +765,7 @@ const PRODUCTS_DATABASE = [
         "hsn": "48119099",
         "gst": 18,
         "price": 40,
-        "cost_price": 0
+        "cost_price": 20
     },
 
     {
@@ -789,7 +789,7 @@ const PRODUCTS_DATABASE = [
         "hsn": "48119099",
         "gst": 18,
         "price": 180,
-        "cost_price": 0
+        "cost_price": 100
     },
 
     {
@@ -848,7 +848,7 @@ const PRODUCTS_DATABASE = [
         "hsn": "48119099",
         "gst": 18,
         "price": 330,
-        "cost_price": 0
+        "cost_price": 130
     },
     {
         "name": "ECG Paper Nihon Kohden 50x100x200",
@@ -871,6 +871,13 @@ const PRODUCTS_DATABASE = [
         "gst": 5,
         "price": 1745,
         "cost_price": 0
+    },
+    {
+        "name": "ECG Paper Mac 1200 GE Original",
+        "hsn": "48119099",
+        "gst": 18,
+        "price": 775,
+        "cost_price": 675
     },
     {
         "name": "Examination gloves nitrile",
@@ -1005,7 +1012,7 @@ const PRODUCTS_DATABASE = [
         "hsn": "90192010",
         "gst": 5,
         "price": 7,
-        "cost_price": 0
+        "cost_price": 4.5
     },
     {
         "name": "Nihon Kohden 210x140",
@@ -1054,14 +1061,14 @@ const PRODUCTS_DATABASE = [
         "hsn": "48119099",
         "gst": 18,
         "price": 40,
-        "cost_price": 0
+        "cost_price": 20
     },
     {
         "name": "PPT Thermal Roll 57x20",
         "hsn": "48119099",
         "gst": 18,
         "price": 32,
-        "cost_price": 0
+        "cost_price": 21
     },
     {
         "name": "Spirosafe Spirometry [BNO-SLMJA024, DEC 2028]",
@@ -1076,7 +1083,7 @@ const PRODUCTS_DATABASE = [
         "gst": 18,
         "price": 60,
         "cost_price": 0
-    }, //done
+    },
     {
         "name": "TMT Paper A4",
         "hsn": "48119099",
@@ -1121,14 +1128,14 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "Ultrasound Roll Sony Type-I",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 500,
         "cost_price": 436
     },
     {
         "name": "Ultrasound Roll Sony Type-V",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 950,
         "cost_price": 836
@@ -1154,20 +1161,8 @@ const PRODUCTS_DATABASE = [
         "price": 100,
         "cost_price": 65
     },
-    {
-        "name": "TMT Electrode Vimed",
-        "hsn": "90189011",
-        "gst": 5,
-        "price": 4.5,
-        "cost_price": 0
-    },
-    {
-        "name": "ECG Electrode Vimed",
-        "hsn": "90189011",
-        "gst": 5,
-        "price": 4.5,
-        "cost_price": 0
-    },
+
+
     {
         "name": "ECG Paper Mac 2000",
         "hsn": "48119099",
@@ -1192,10 +1187,17 @@ const PRODUCTS_DATABASE = [
     },
     {
         "name": "ECG Paper MAC 1200",
-        "hsn": "4811",
+        "hsn": "48119099",
         "gst": 18,
         "price": 350,
         "cost_price": 190
+    },
+    {
+        "name": "Glossy Paper 180gsm",
+        "hsn": "4811",
+        "gst": 18,
+        "price": 260,
+        "cost_price": 140
     },
     {
         "name": "ECG Paper Philips Page writer(100 sheets)",
@@ -1217,7 +1219,7 @@ const PRODUCTS_DATABASE = [
         "hsn": "48119099",
         "gst": 18,
         "price": 36,
-        "cost_price": 0
+        "cost_price": 20
     },
 
 

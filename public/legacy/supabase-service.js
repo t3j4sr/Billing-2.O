@@ -60,15 +60,30 @@ async function saveBill(billData) {
             subtotal: parseFloat(billData.subtotal),
             cgst: parseFloat(billData.cgst),
             sgst: parseFloat(billData.sgst),
-            total: parseFloat(billData.total),
-            pdf_url: billData.pdfUrl || null
+            total: parseFloat(billData.total)
         };
 
-        // Insert into database
-        const { data, error } = await supabase
-            .from('bills')
-            .insert([billRecord])
-            .select();
+        if (billData.pdfUrl !== undefined) {
+            billRecord.pdf_url = billData.pdfUrl || null;
+        }
+
+        let response;
+        if (billData.id) {
+            // Update existing bill by UUID
+            response = await supabase
+                .from('bills')
+                .update(billRecord)
+                .eq('id', billData.id)
+                .select();
+        } else {
+            // Insert new bill
+            response = await supabase
+                .from('bills')
+                .insert([billRecord])
+                .select();
+        }
+
+        const { data, error } = response;
 
         if (error) {
             // Check if it's a duplicate bill number error

@@ -323,9 +323,9 @@ const BUYERS_DATABASE = [
         }
     },
     {
-        "name": "Magnus Diagnostic Centre",
-        "address": "No.81,80 Feet Road, New  Friends Colony, \n Koramangala 4th Block, Koamangala, \n Bangalore-560034. ",
-        "gst": "",
+        "name": "Clarus Magnus Health & Diagnostics",
+        "address": "534/A, 7th cross, \n Koramangala 4th Block, \n Bangalore-560034. ",
+        "gst": "29AAUFT9085C1ZE",
         "custom_prices": {
             "Ultrasound gel 5kg": 350,
             "Ultrasound Roll Sony Type-V": 950

@@ -263,3 +263,113 @@ async function billNumberExists(billNumber) {
         return false;
     }
 }
+
+/**
+ * Fetch all inventory records from Supabase
+ * @returns {Promise<Array>} List of inventory items
+ */
+async function fetchInventoryFromDB() {
+    try {
+        const supabase = window.getSupabaseClient();
+        const { data, error } = await supabase
+            .from('inventory')
+            .select('*');
+        if (error) throw error;
+        return data || [];
+    } catch (err) {
+        console.error('Error fetching inventory from Supabase:', err);
+        return [];
+    }
+}
+
+/**
+ * Upsert an inventory item quantity in Supabase
+ * @param {string} itemName - Name of item
+ * @param {number} quantity - New quantity
+ * @param {string} hsn - Optional HSN code
+ */
+async function updateInventoryInDB(itemName, quantity, hsn = '') {
+    try {
+        const supabase = window.getSupabaseClient();
+        const { data, error } = await supabase
+            .from('inventory')
+            .upsert(
+                { item_name: itemName, quantity: Math.max(0, quantity), hsn: hsn || '', updated_at: new Date().toISOString() },
+                { onConflict: 'item_name' }
+            );
+        if (error) throw error;
+        return { success: true, data };
+    } catch (err) {
+        console.error('Error updating inventory in Supabase:', err);
+        return { success: false, error: err };
+    }
+}
+
+/**
+ * Delete an inventory item from Supabase
+ * @param {string} itemName - Name of item to delete
+ */
+async function deleteInventoryFromDB(itemName) {
+    try {
+        const supabase = window.getSupabaseClient();
+        const { data, error } = await supabase
+            .from('inventory')
+            .delete()
+            .eq('item_name', itemName);
+        if (error) throw error;
+        return { success: true, data };
+    } catch (err) {
+        console.error('Error deleting inventory item from Supabase:', err);
+        return { success: false, error: err };
+    }
+}
+
+/**
+ * Deduct quantities of billed items in Supabase
+ * @param {Array} items - List of billed items {desc, qty, ...}
+ */
+async function deductInventoryFromDB(items) {
+    try {
+        const supabase = window.getSupabaseClient();
+        if (!items || !items.length) return;
+
+        // Fetch current stock
+        const { data: currentStock, error } = await supabase
+            .from('inventory')
+            .select('item_name, quantity');
+
+        if (error) throw error;
+
+        const stockMap = {};
+        (currentStock || []).forEach(row => {
+            stockMap[row.item_name.toLowerCase()] = { name: row.item_name, qty: row.quantity };
+        });
+
+        const updates = [];
+        for (const it of items) {
+            const rawName = (it.desc || it.description || it.name || '').trim();
+            const billedQty = parseFloat(it.qty) || 0;
+            if (!rawName || billedQty <= 0) continue;
+
+            const existing = stockMap[rawName.toLowerCase()];
+            if (existing) {
+                const newQty = Math.max(0, existing.qty - billedQty);
+                updates.push({
+                    item_name: existing.name,
+                    quantity: newQty,
+                    updated_at: new Date().toISOString()
+                });
+                existing.qty = newQty; // update local map in case item is repeated
+            }
+        }
+
+        if (updates.length > 0) {
+            const { error: upsertErr } = await supabase
+                .from('inventory')
+                .upsert(updates, { onConflict: 'item_name' });
+            if (upsertErr) console.error('Error applying inventory deduction:', upsertErr);
+        }
+    } catch (err) {
+        console.error('Exception in deductInventoryFromDB:', err);
+    }
+}

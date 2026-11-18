@@ -26,35 +26,35 @@
             align-items: center;
             justify-content: space-between;
             padding: 0 16px;
-            background: rgba(9,9,11,0.92);
+            background: rgba(242, 241, 236, 0.95);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-            box-shadow: 0 1px 0 rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(6, 8, 15, 0.15);
+            box-shadow: 0 1px 0 rgba(6, 8, 15, 0.04);
         }
         .nav-back-btn {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            color: #00d4ff;
+            color: #06080F;
             font-size: 0.88rem;
             font-weight: 600;
             cursor: pointer;
             background: none;
-            border: none;
+            border: 1px solid rgba(6, 8, 15, 0.15);
             font-family: 'Inter', sans-serif;
             padding: 8px 10px;
-            border-radius: 10px;
+            border-radius: 4px;
             transition: all 0.18s;
             min-width: 72px;
         }
-        .nav-back-btn:hover { background: rgba(0,212,255,0.1); color: #67e8f9; }
+        .nav-back-btn:hover { background: #06080F; color: #F2F1EC; }
         .nav-back-btn:active { transform: scale(0.95); }
         .nav-back-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
         .nav-title {
             font-size: 0.93rem;
             font-weight: 700;
-            color: #fafafa;
+            color: #06080F;
             letter-spacing: -0.02em;
             text-align: center;
             flex: 1;
@@ -218,20 +218,20 @@
 
                         <div class="action-buttons-group">
                             <button type="button" id="igstModeBtn"
-                                style="background: rgba(201,106,66,0.15); border: 1px solid rgba(201,106,66,0.3); color: #C96A42; opacity: 0.8;"
+                                style="background: #F2F1EC; border: 1px solid rgba(6, 8, 15, 0.25); color: #06080F;"
                                 title="Toggle IGST mode — shows IGST 18% instead of CGST 9% + SGST 9%">
                                 IGST
                             </button>
                             <button type="button" id="saveBillBtn" disabled
-                                style="background: #C96A42; border: none; color: #fff;">Save to DB</button>
+                                style="background: #06080F; border: 1px solid #06080F; color: #F2F1EC;">Save to DB</button>
                             <button type="button" id="printBtn" disabled>Print PDF</button>
                             <button type="button" id="courierBtn"
-                                style="background: rgba(44,26,14,0.08); border: 1px solid rgba(44,26,14,0.15); color: #7A6352; opacity: 0.8;"
+                                style="background: #F2F1EC; border: 1px solid rgba(6, 8, 15, 0.25); color: #06080F;"
                                 title="Set courier charges to add to the bill">
                                 Courier Charges
                             </button>
                             <button type="button" id="newBillBtn"
-                                style="display: none; background: #C96A42; border: none; color: #fff;"
+                                style="display: none; background: #06080F; border: 1px solid #06080F; color: #F2F1EC;"
                                 title="Save current bill, print it, then click here to start the next bill">
                                 New Bill
                             </button>

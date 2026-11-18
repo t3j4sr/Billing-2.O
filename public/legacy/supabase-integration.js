@@ -213,6 +213,30 @@ async function saveBillToDatabase() {
                 saveBillBtn.disabled = false;
             }, 2000);
 
+            // Deduct billed items from inventory (Supabase Cloud + localStorage fallback)
+            try {
+                if (Array.isArray(billData.items) && billData.items.length > 0) {
+                    if (typeof deductInventoryFromDB === 'function') {
+                        deductInventoryFromDB(billData.items);
+                    }
+                    const invRaw = localStorage.getItem('rst_inventory_data_v1');
+                    let invData = invRaw ? JSON.parse(invRaw) : {};
+                    billData.items.forEach(it => {
+                        const itName = (it.desc || it.description || it.name || '').trim();
+                        const itQty = parseFloat(it.qty) || 0;
+                        if (itName && itQty > 0) {
+                            let matchKey = Object.keys(invData).find(k => k.toLowerCase() === itName.toLowerCase()) || itName;
+                            const currentStock = invData[matchKey] !== undefined ? invData[matchKey] : 0;
+                            invData[matchKey] = Math.max(0, currentStock - itQty);
+                        }
+                    });
+                    localStorage.setItem('rst_inventory_data_v1', JSON.stringify(invData));
+                    console.log('Inventory successfully deducted after bill save.');
+                }
+            } catch (invErr) {
+                console.error('Error updating inventory:', invErr);
+            }
+
             // Phase 2: lock invoice no so it can't be changed after saving
             lockInvoiceNo();
 

@@ -15,8 +15,8 @@
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: #F6F5FB;
-            color: #1B1730;
+            background: #F2F1EC;
+            color: #06080F;
             min-height: 100dvh;
             -webkit-font-smoothing: antialiased;
         }
@@ -24,9 +24,9 @@
         /* Ambient glows */
         .bg-glows { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
         .glow { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.12; }
-        .glow-1 { width: 600px; height: 600px; background: #C96A42; top: -150px; left: -100px; }
-        .glow-2 { width: 500px; height: 500px; background: #C96A42; bottom: -120px; right: -80px; opacity: 0.08; }
-        .glow-3 { width: 400px; height: 400px; background: #C96A42; top: 40%; left: 50%; opacity: 0.05; }
+        .glow-1 { width: 600px; height: 600px; background: #06080F; top: -150px; left: -100px; }
+        .glow-2 { width: 500px; height: 500px; background: #06080F; bottom: -120px; right: -80px; opacity: 0.08; }
+        .glow-3 { width: 400px; height: 400px; background: #06080F; top: 40%; left: 50%; opacity: 0.05; }
 
         /* Shell */
         .shell {
@@ -55,7 +55,7 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            color: #fb923c;
+            color: #06080F;
             font-size: 0.88rem;
             font-weight: 600;
             cursor: pointer;
@@ -67,13 +67,13 @@
             transition: all 0.18s;
             min-width: 72px;
         }
-        .nav-back-btn:hover { background: rgba(249,115,22,0.12); color: #fdba74; }
+        .nav-back-btn:hover { background: rgba(6, 8, 15, 0.12); color: #06080F; }
         .nav-back-btn:active { transform: scale(0.95); }
         .nav-back-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
         .nav-title {
             font-size: 0.93rem;
             font-weight: 700;
-            color: #fafafa;
+            color: #F2F1EC;
             letter-spacing: -0.02em;
             text-align: center;
             flex: 1;
@@ -81,14 +81,14 @@
         .nav-spacer { min-width: 72px; }
 
         /* Loading / Error */
-        .state-msg { text-align: center; padding: 80px 20px; font-size: 1.1rem; color: #71717a; }
-        .state-msg.error { color: #ef4444; }
-        .spinner { display: inline-block; width: 36px; height: 36px; border: 3px solid rgba(249,115,22,0.2); border-top-color: #f97316; border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 16px; }
+        .state-msg { text-align: center; padding: 80px 20px; font-size: 1.1rem; color: #06080F; }
+        .state-msg.error { color: #06080F; }
+        .spinner { display: inline-block; width: 36px; height: 36px; border: 3px solid rgba(6, 8, 15, 0.2); border-top-color: #06080F; border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 16px; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
         /* Section heading */
         .section-heading {
-            font-size: 1rem; font-weight: 700; color: #71717a;
+            font-size: 1rem; font-weight: 700; color: #06080F;
             text-transform: uppercase; letter-spacing: 0.5px;
             display: flex; align-items: center; gap: 8px;
             margin-bottom: 18px; margin-top: 40px;
@@ -117,33 +117,33 @@
         .rev-card:hover::before { opacity: 1; }
         .rev-card:hover { border-color: var(--card-border, rgba(255,255,255,0.15)); }
 
-        .rev-card.this-month { --card-glow: linear-gradient(135deg, rgba(16,185,129,0.06), transparent); --card-border: rgba(16,185,129,0.35); }
+        .rev-card.this-month { --card-glow: linear-gradient(135deg, rgba(6, 8, 15, 0.06), transparent); --card-border: rgba(6, 8, 15, 0.35); }
         .rev-card.last-month { --card-glow: linear-gradient(135deg, rgba(99,102,241,0.06), transparent); --card-border: rgba(99,102,241,0.35); }
-        .rev-card.all-time   { --card-glow: linear-gradient(135deg, rgba(249,115,22,0.06), transparent); --card-border: rgba(249,115,22,0.35); }
+        .rev-card.all-time   { --card-glow: linear-gradient(135deg, rgba(6, 8, 15, 0.06), transparent); --card-border: rgba(6, 8, 15, 0.35); }
 
         .rev-card-label {
             font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
-            letter-spacing: 0.5px; color: #52525b; margin-bottom: 10px;
+            letter-spacing: 0.5px; color: #06080F; margin-bottom: 10px;
         }
         .rev-card-value { font-size: 1.6rem; font-weight: 800; }
-        .rev-card.this-month .rev-card-value { color: #10b981; }
-        .rev-card.last-month .rev-card-value { color: #818cf8; }
-        .rev-card.all-time   .rev-card-value { color: #f97316; }
-        .rev-card-sub { font-size: 0.8rem; color: #52525b; margin-top: 6px; }
+        .rev-card.this-month .rev-card-value { color: #06080F; }
+        .rev-card.last-month .rev-card-value { color: #06080F; }
+        .rev-card.all-time   .rev-card-value { color: #06080F; }
+        .rev-card-sub { font-size: 0.8rem; color: #06080F; margin-top: 6px; }
 
         /* Monthly bar chart */
         .month-list { display: flex; flex-direction: column; gap: 10px; }
         .month-row { display: flex; align-items: center; gap: 12px; }
-        .month-label { width: 76px; font-size: 0.82rem; font-weight: 600; color: #71717a; text-align: right; flex-shrink: 0; }
+        .month-label { width: 76px; font-size: 0.82rem; font-weight: 600; color: #06080F; text-align: right; flex-shrink: 0; }
         .month-bar-bg { flex: 1; height: 34px; background: rgba(255,255,255,0.04); border-radius: 10px; overflow: hidden; position: relative; }
         .month-bar-fill {
             height: 100%; border-radius: 10px; width: 0%;
-            background: linear-gradient(90deg, #f97316, #fb923c);
+            background: linear-gradient(90deg, #06080F, #06080F);
             transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
             display: flex; align-items: center; padding: 0 14px; min-width: fit-content;
         }
-        .month-bar-fill .bar-text { font-size: 0.8rem; font-weight: 700; color: #fff; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
-        .month-bill-ct { width: 64px; font-size: 0.78rem; color: #52525b; text-align: right; flex-shrink: 0; }
+        .month-bar-fill .bar-text { font-size: 0.8rem; font-weight: 700; color: #F2F1EC; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+        .month-bill-ct { width: 64px; font-size: 0.78rem; color: #06080F; text-align: right; flex-shrink: 0; }
 
         /* Top buyers */
         .buyer-list { display: flex; flex-direction: column; gap: 8px; }
@@ -160,14 +160,14 @@
             display: flex; align-items: center; justify-content: center;
             font-size: 0.78rem; font-weight: 800; margin-right: 14px; flex-shrink: 0;
         }
-        .r1 { background: rgba(234,179,8,0.2); color: #eab308; }
-        .r2 { background: rgba(161,161,170,0.2); color: #a1a1aa; }
-        .r3 { background: rgba(180,83,9,0.2); color: #d97706; }
-        .rn { background: rgba(255,255,255,0.05); color: #52525b; }
-        .buyer-name { flex: 1; font-size: 0.92rem; font-weight: 600; color: #d4d4d8; }
-        .buyer-amount { font-size: 0.92rem; font-weight: 700; color: #10b981; }
-        .buyer-bill-count { font-size: 0.78rem; color: #52525b; margin-left: 12px; }
-        .buyer-chevron { font-size: 0.8rem; color: #52525b; margin-left: 10px; transition: transform 0.3s ease; flex-shrink: 0; }
+        .r1 { background: rgba(234,179,8,0.2); color: #06080F; }
+        .r2 { background: rgba(6, 8, 15, 0.2); color: #06080F; }
+        .r3 { background: rgba(180,83,9,0.2); color: #06080F; }
+        .rn { background: rgba(255,255,255,0.05); color: #06080F; }
+        .buyer-name { flex: 1; font-size: 0.92rem; font-weight: 600; color: #06080F; }
+        .buyer-amount { font-size: 0.92rem; font-weight: 700; color: #06080F; }
+        .buyer-bill-count { font-size: 0.78rem; color: #06080F; margin-left: 12px; }
+        .buyer-chevron { font-size: 0.8rem; color: #06080F; margin-left: 10px; transition: transform 0.3s ease; flex-shrink: 0; }
         .buyer-row.open .buyer-chevron { transform: rotate(180deg); }
 
         /* Buyer accordion expand panel */
@@ -189,12 +189,12 @@
             background: rgba(255,255,255,0.03);
             border: 1px solid rgba(255,255,255,0.05); border-radius: 10px;
         }
-        .bp-rank { width: 20px; font-size: 0.72rem; font-weight: 800; color: #52525b; text-align: center; flex-shrink: 0; }
-        .bp-name { flex: 1; font-size: 0.85rem; font-weight: 600; color: #d4d4d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .bp-qty { font-size: 0.82rem; font-weight: 700; color: #f97316; flex-shrink: 0; }
+        .bp-rank { width: 20px; font-size: 0.72rem; font-weight: 800; color: #06080F; text-align: center; flex-shrink: 0; }
+        .bp-name { flex: 1; font-size: 0.85rem; font-weight: 600; color: #06080F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bp-qty { font-size: 0.82rem; font-weight: 700; color: #06080F; flex-shrink: 0; }
         .bp-bar-wrap { width: 90px; flex-shrink: 0; }
         .bp-bar-bg { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
-        .bp-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg,#f97316,#fb923c); width: 0%; transition: width 0.7s cubic-bezier(0.16,1,0.3,1); }
+        .bp-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg,#06080F,#06080F); width: 0%; transition: width 0.7s cubic-bezier(0.16,1,0.3,1); }
 
         /* Overall bestseller list */
         .bestseller-list { display: flex; flex-direction: column; gap: 8px; }
@@ -204,12 +204,12 @@
             background: rgba(255,255,255,0.025);
             border: 1px solid rgba(255,255,255,0.05); border-radius: 14px;
         }
-        .bs-num { width: 24px; font-size: 0.78rem; font-weight: 800; color: #52525b; flex-shrink: 0; text-align: center; }
+        .bs-num { width: 24px; font-size: 0.78rem; font-weight: 800; color: #06080F; flex-shrink: 0; text-align: center; }
         .bs-bar-wrap { flex: 1; min-width: 0; }
-        .bs-name { font-size: 0.88rem; font-weight: 600; color: #d4d4d8; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bs-name { font-size: 0.88rem; font-weight: 600; color: #06080F; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .bs-bar-bg { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
-        .bs-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #f97316, #fb923c); width: 0%; transition: width 0.8s cubic-bezier(0.16,1,0.3,1); }
-        .bs-qty-label { font-size: 0.82rem; font-weight: 700; color: #f97316; flex-shrink: 0; white-space: nowrap; }
+        .bs-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #06080F, #06080F); width: 0%; transition: width 0.8s cubic-bezier(0.16,1,0.3,1); }
+        .bs-qty-label { font-size: 0.82rem; font-weight: 700; color: #06080F; flex-shrink: 0; white-space: nowrap; }
 
         /* ── Responsive ── */
         @media (max-width: 640px) {
@@ -250,7 +250,7 @@
 
         /* ── Buyer Profitability Analyzer styles ── */
         .analyzer-card {
-            background: #faf8f5 !important;
+            background: #F2F1EC !important;
             border: 1px solid rgba(0, 0, 0, 0.07) !important;
             border-radius: 6px !important;
             padding: 24px;
@@ -266,7 +266,7 @@
         .analyzer-label {
             font-size: 0.85rem;
             font-weight: 700;
-            color: #7a6352;
+            color: #06080F;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
@@ -281,8 +281,8 @@
             font-family: 'Outfit', 'Inter', sans-serif;
             font-size: 0.95rem;
             font-weight: 600;
-            color: #2c1a0e;
-            background: #faf8f5;
+            color: #06080F;
+            background: #F2F1EC;
             border: 1px solid rgba(0, 0, 0, 0.15);
             border-radius: 6px;
             appearance: none;
@@ -292,8 +292,8 @@
         }
         #buyerSelect:focus {
             outline: none;
-            border-color: #c1603c;
-            box-shadow: 0 0 0 3px rgba(193, 96, 60, 0.15);
+            border-color: #06080F;
+            box-shadow: 0 0 0 3px rgba(6, 8, 15, 0.15);
         }
         .select-wrapper::after {
             content: '▾';
@@ -301,7 +301,7 @@
             right: 16px;
             top: 50%;
             transform: translateY(-50%);
-            color: #7a6352;
+            color: #06080F;
             pointer-events: none;
             font-size: 1.1rem;
         }
@@ -336,19 +336,19 @@
         .metric-val {
             font-size: 1.4rem;
             font-weight: 800;
-            color: #2c1a0e;
+            color: #06080F;
             margin-top: 4px;
         }
         .metric-val.profit {
-            color: #10b981;
+            color: #06080F;
         }
         .metric-val.pct {
-            color: #c1603c;
+            color: #06080F;
         }
         .metric-lbl {
             font-size: 0.75rem;
             font-weight: 700;
-            color: #7a6352;
+            color: #06080F;
             text-transform: uppercase;
         }
         
@@ -357,7 +357,7 @@
             overflow-x: auto;
             border: 1px solid rgba(0, 0, 0, 0.07);
             border-radius: 6px;
-            background: #faf8f5;
+            background: #F2F1EC;
         }
         .analyzer-table {
             width: 100%;
@@ -368,12 +368,12 @@
         .analyzer-table th, .analyzer-table td {
             padding: 12px 16px;
             border-bottom: 1px solid rgba(0, 0, 0, 0.07);
-            color: #2c1a0e;
+            color: #06080F;
         }
         .analyzer-table th {
             background: rgba(0, 0, 0, 0.02);
             font-weight: 700;
-            color: #7a6352;
+            color: #06080F;
             font-size: 0.72rem;
             text-transform: uppercase;
         }
@@ -386,10 +386,10 @@
         }
         .analyzer-table td.profit-pct-cell {
             font-weight: 700;
-            color: #10b981;
+            color: #06080F;
         }
         .analyzer-table td.profit-pct-cell.negative {
-            color: #ef4444;
+            color: #06080F;
         }
     </style>
     <script src="catalog.js"></script>
@@ -638,19 +638,19 @@
             <div class="rev-card this-month">
                 <div class="rev-card-label">This Month</div>
                 <div class="rev-card-value">${fmt(revThisMonth)}</div>
-                <div style="font-size:0.95rem; font-weight:700; color:#10b981; margin-top:6px;">Profit: ${fmt(profitThisMonth)} (${marginThisMonth}%)</div>
+                <div style="font-size:0.95rem; font-weight:700; color:#06080F; margin-top:6px;">Profit: ${fmt(profitThisMonth)} (${marginThisMonth}%)</div>
                 <div class="rev-card-sub">${thisMonthBills} bill${thisMonthBills !== 1 ? 's' : ''} · ${formatMonthKey(`${thisYear}-${String(thisMonth).padStart(2,'0')}`)}</div>
             </div>
             <div class="rev-card last-month">
                 <div class="rev-card-label">Last Month</div>
                 <div class="rev-card-value">${fmt(revLastMonth)}</div>
-                <div style="font-size:0.95rem; font-weight:700; color:#818cf8; margin-top:6px;">Profit: ${fmt(profitLastMonth)} (${marginLastMonth}%)</div>
+                <div style="font-size:0.95rem; font-weight:700; color:#06080F; margin-top:6px;">Profit: ${fmt(profitLastMonth)} (${marginLastMonth}%)</div>
                 <div class="rev-card-sub">${formatMonthKey(`${lastYear}-${String(lastMonth).padStart(2,'0')}`)}</div>
             </div>
             <div class="rev-card all-time">
                 <div class="rev-card-label">All-Time Total</div>
                 <div class="rev-card-value">${fmt(revTotal)}</div>
-                <div style="font-size:0.95rem; font-weight:700; color:#f97316; margin-top:6px;">Profit: ${fmt(profitTotal)} (${marginTotal}%)</div>
+                <div style="font-size:0.95rem; font-weight:700; color:#06080F; margin-top:6px;">Profit: ${fmt(profitTotal)} (${marginTotal}%)</div>
                 <div class="rev-card-sub">${bills.length} bills · ${topBuyers.length} buyers</div>
             </div>
         </div>`;
@@ -691,7 +691,7 @@
                 </div>
                 <div class="month-bill-ct" style="line-height:1.25;">
                     ${m.bills} bill${m.bills !== 1 ? 's' : ''}<br>
-                    <span style="color:#10b981;font-weight:700;font-size:0.75rem;">+${fmt(m.profit)} (${mMargin}%)</span>
+                    <span style="color:#06080F;font-weight:700;font-size:0.75rem;">+${fmt(m.profit)} (${mMargin}%)</span>
                 </div>
             </div>`;
         });
@@ -725,7 +725,7 @@
                     </div>`;
                 });
             } else {
-                productsHtml = '<div style="font-size:0.82rem;color:#52525b;padding:4px 0;">No product data</div>';
+                productsHtml = '<div style="font-size:0.82rem;color:#06080F;padding:4px 0;">No product data</div>';
             }
 
             html += `
@@ -831,7 +831,7 @@
                 `;
             });
         } else {
-            itemsHtml = `<tr><td colspan="5" style="text-align: center; color: #7a6352;">No items billed.</td></tr>`;
+            itemsHtml = `<tr><td colspan="5" style="text-align: center; color: #06080F;">No items billed.</td></tr>`;
         }
         
         detailsDiv.innerHTML = `

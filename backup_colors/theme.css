@@ -1,0 +1,477 @@
+/* ============================================================
+   GST BILLING REDESIGN THEME OVERRIDE
+   Palette: Warm Beige (#f0e8de) · Terracotta (#c1603c) · Warm Dark Brown (#2c1a0e)
+   ============================================================ */
+
+:root {
+    --bg-color:       #f0e8de;
+    --editor-bg:      #faf8f5;
+    --editor-border:  rgba(0, 0, 0, 0.07);
+    --text-color:     #2c1a0e;
+    --text-muted:     #7a6352;
+    --accent-color:   #c1603c;
+    --accent-glow:    rgba(193, 96, 60, 0.08);
+    --border-color:   rgba(0, 0, 0, 0.07);
+    --border-dark:    #c1603c;
+    --shadow-sm:      0 1px 4px rgba(0, 0, 0, 0.06);
+    --shadow-md:      0 1px 4px rgba(0, 0, 0, 0.06);
+    --shadow-lg:      0 2px 8px rgba(0, 0, 0, 0.08);
+    --glass-blur:     12px;
+}
+
+/* ── Typography & Global Elements ──────────────────── */
+body {
+    background-color: #f0e8de !important;
+    background-image: none !important;
+    color: #2c1a0e !important;
+    font-family: 'Outfit', 'Inter', -apple-system, sans-serif !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: #2c1a0e !important;
+    font-family: 'Outfit', 'Inter', -apple-system, sans-serif;
+}
+
+p, span, label, td, th, li {
+    color: #2c1a0e;
+}
+
+.text-muted, .state-msg, .buyer-meta, .amount-label,
+.month-count, .chip-label, .stat-label, .section h3,
+.footer-copy {
+    color: #7a6352 !important;
+}
+
+/* Page Titles and confidents */
+.page-title, .buyer-heading, .filing-title, .section-header h2 {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-weight: 700 !important;
+    color: #2c1a0e !important;
+    background: none !important;
+    -webkit-text-fill-color: initial !important;
+    -webkit-background-clip: initial !important;
+    background-clip: initial !important;
+    letter-spacing: -0.01em !important;
+}
+
+/* Hide background glows */
+.bg-glows, .glow {
+    display: none !important;
+    opacity: 0 !important;
+    content: none !important;
+}
+
+/* ── Cards and Panels ────────────────────────────── */
+.section,
+.editor,
+.month-card,
+.buyer-card,
+.buyer-accordion,
+.qp-card,
+.pb-modal-card,
+.analytics-modal,
+.summary-chip,
+.stat-card,
+.filing-shell,
+.filing-table-wrapper,
+.bill-table-wrapper,
+.rev-card {
+    background: #faf8f5 !important;
+    border: 1px solid rgba(0, 0, 0, 0.07) !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+    border-radius: 6px !important;
+    transform: none !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.section:hover,
+.month-card:hover,
+.buyer-card:hover,
+.buyer-accordion:hover,
+.rev-card:hover {
+    border-color: rgba(193, 96, 60, 0.35) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+    transform: none !important;
+}
+
+/* Remove gradient overlays inside cards */
+.month-card::before,
+.buyer-card::before,
+.buyer-accordion::before,
+.rev-card::before {
+    display: none !important;
+    content: none !important;
+    opacity: 0 !important;
+}
+
+/* ── Navigation Top Bar & Back Button ───────────────── */
+.phone-nav {
+    background: rgba(240, 232, 222, 0.9) !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    height: 64px !important;
+}
+
+button.nav-back-btn,
+.nav-back-btn {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    color: #c1603c !important;
+    font-family: 'Outfit', sans-serif !important;
+    font-weight: 600 !important;
+    font-size: 0.9rem !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    padding: 0 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    cursor: pointer !important;
+    border-radius: 4px !important;
+    transition: background-color 0.15s ease !important;
+}
+
+button.nav-back-btn:hover,
+.nav-back-btn:hover {
+    background: rgba(193, 96, 60, 0.08) !important;
+    color: #a64e2d !important;
+    transform: none !important;
+}
+
+.nav-title {
+    color: #2c1a0e !important;
+    font-family: 'Outfit', sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    letter-spacing: -0.01em !important;
+}
+
+.nav-action-btn {
+    background: rgba(193, 96, 60, 0.08) !important;
+    color: #c1603c !important;
+    border: 1px solid rgba(193, 96, 60, 0.15) !important;
+    border-radius: 4px !important;
+    font-family: 'Outfit', sans-serif !important;
+    font-weight: 600 !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    font-size: 0.8rem !important;
+}
+
+.nav-action-btn:hover {
+    background: rgba(193, 96, 60, 0.15) !important;
+    color: #a64e2d !important;
+}
+
+/* Offset page layout for top nav */
+.shell, .app-layout {
+    padding-top: 84px !important;
+}
+
+/* ── Table Scroll & Layout ────────────────────────── */
+.filing-table-wrapper,
+.bill-table-wrapper,
+.table-wrapper {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+}
+
+.filing-table-wrapper table,
+.bill-table-wrapper table,
+.table-wrapper table {
+    min-width: 600px !important; /* Fixed minimum width to prevent collapse */
+    width: 100% !important;
+    border-collapse: collapse !important;
+}
+
+.filing-table-wrapper th,
+.bill-table-wrapper th,
+.table-wrapper th {
+    min-width: 100px !important; /* No squishing */
+    font-family: 'Outfit', sans-serif !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.05em !important;
+    background: rgba(193, 96, 60, 0.06) !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
+    padding: 12px 16px !important;
+}
+
+.filing-table-wrapper td,
+.bill-table-wrapper td,
+.table-wrapper td {
+    padding: 12px 16px !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
+    color: #2c1a0e !important;
+}
+
+.filing-table-wrapper thead tr,
+.bill-table-wrapper thead tr,
+.table-wrapper thead tr {
+    background: rgba(193, 96, 60, 0.06) !important;
+}
+
+.filing-table-wrapper tbody tr:hover,
+.bill-table-wrapper tbody tr:hover,
+.table-wrapper tbody tr:hover {
+    background: rgba(193, 96, 60, 0.04) !important;
+}
+
+/* ── Tap Targets & Input Sizes ─────────────────────── */
+input, select, textarea {
+    background: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    border-radius: 4px !important;
+    color: #2c1a0e !important;
+    font-size: 0.92rem !important;
+    height: 44px !important; /* Minimum tap target */
+    padding: 0 12px !important;
+    font-family: inherit !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transition: border-color 0.15s ease !important;
+}
+
+textarea {
+    height: auto !important;
+    min-height: 88px !important;
+    padding: 10px 12px !important;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #c1603c !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(193, 96, 60, 0.15) !important;
+}
+
+input::placeholder, textarea::placeholder {
+    color: #b5a190 !important;
+}
+
+/* Primary Action Buttons */
+#saveBillBtn,
+#printBtn,
+#igstModeBtn,
+#courierBtn,
+#newBillBtn,
+.add-payment-btn,
+.add-bill-btn,
+.btn-generate,
+.btn-primary,
+.btn-close-filing,
+.btn-print-gst,
+.btn-print-nongst,
+.qp-btn-confirm,
+.qp-btn-cancel,
+.sheet-tab,
+.detail-tab,
+.filter-btn,
+.view-btn,
+.year-btn,
+.quick-pay-btn,
+.btn-back-folder {
+    min-height: 44px !important; /* Minimum tap target */
+    font-family: 'Outfit', sans-serif !important;
+    font-weight: 600 !important;
+    font-size: 0.9rem !important;
+    border-radius: 4px !important;
+    padding: 0 16px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    box-shadow: none !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Accent styled action buttons */
+#saveBillBtn,
+.btn-primary,
+.btn-generate,
+.btn-print-gst,
+.qp-btn-confirm {
+    background: #c1603c !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+#saveBillBtn:hover,
+.btn-primary:hover,
+.btn-generate:hover,
+.btn-print-gst:hover,
+.qp-btn-confirm:hover {
+    background: #a64e2d !important;
+}
+
+/* Secondary Actions */
+#printBtn,
+#igstModeBtn,
+#courierBtn,
+#newBillBtn,
+.btn-close-filing,
+.btn-print-nongst,
+.qp-btn-cancel,
+.btn-back-folder,
+.btn-cancel {
+    background: #ffffff !important;
+    color: #2c1a0e !important;
+    border: 1px solid rgba(0, 0, 0, 0.15) !important;
+}
+
+#printBtn:hover,
+#igstModeBtn:hover,
+#courierBtn:hover,
+#newBillBtn:hover,
+.btn-close-filing:hover,
+.btn-print-nongst:hover,
+.qp-btn-cancel:hover,
+.btn-back-folder:hover,
+.btn-cancel:hover {
+    background: rgba(193, 96, 60, 0.06) !important;
+    border-color: #c1603c !important;
+}
+
+/* Mobile Modals and primary actions */
+@media (max-width: 640px) {
+    .modal-card,
+    .qp-card,
+    .pb-modal-card,
+    .analytics-modal,
+    .filing-shell {
+        max-width: 100% !important;
+        width: calc(100% - 32px) !important;
+        margin: 16px auto !important;
+        padding: 20px 16px !important;
+    }
+    
+    .action-buttons-group button,
+    .qp-actions button,
+    .modal-field button,
+    #invoiceForm button {
+        width: 100% !important;
+    }
+}
+
+/* ── Specific card designs ───────────────────────── */
+/* Left align card content & inline title with icon */
+.month-card,
+.buyer-card,
+.rev-card {
+    padding: 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+}
+
+/* Align month icon inline left of the title */
+.month-card-content,
+.buyer-card-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+}
+
+.month-icon,
+.folder-icon {
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+    color: #c1603c !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+    filter: none !important;
+}
+
+/* Let month header display inline */
+.month-name,
+.buyer-card h3 {
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 6px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    font-family: 'Outfit', sans-serif !important;
+}
+
+.month-year-sub,
+.buyer-card .bill-count,
+.buyer-card .latest-date,
+.rev-card-sub {
+    font-size: 0.82rem !important;
+    color: #7a6352 !important;
+    font-weight: 400 !important;
+    margin-top: 4px !important;
+}
+
+/* Summary statistics */
+.summary-chip,
+.stat-card {
+    padding: 16px !important;
+}
+
+.summary-chip .chip-value,
+.stat-card .stat-value,
+.rev-card-value {
+    font-family: 'Outfit', sans-serif !important;
+    font-size: 1.3rem !important;
+    font-weight: 700 !important;
+    color: #2c1a0e !important;
+    background: none !important;
+    -webkit-text-fill-color: initial !important;
+}
+
+.summary-chip .chip-label,
+.stat-card .stat-label,
+.rev-card-label {
+    font-size: 0.68rem !important;
+    letter-spacing: 0.08em !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    color: #7a6352 !important;
+}
+
+/* Overlays / Modals layout styling */
+.modal-overlay,
+.pb-modal-overlay,
+.qp-overlay,
+.filing-overlay,
+.analytics-overlay {
+    background: rgba(44, 26, 14, 0.4) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+}
+
+/* Form layout grids */
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+}
+@media (max-width: 640px) {
+    .grid-2 {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* High-priority text color overrides for readability on off-white cards */
+.buyer-name-text,
+.buyer-name,
+.buyer-list-name,
+.bp-name,
+.bs-name,
+.buyer-name-text *,
+.buyer-name * {
+    color: #2c1a0e !important;
+}

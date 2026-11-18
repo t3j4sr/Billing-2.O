@@ -92,7 +92,8 @@ const BUYERS_DATABASE = [
             "Ultrasound gel 5kg": 340,
             "TMT Paper A4": 650,
             "ECG Roll Bionet 210x20": 190,
-            "ECG Electrode Raxon": 3.5
+            "ECG Electrode Raxon": 3.5,
+            "Glossy Paper 135gsm": 260
         }
     },
     {
@@ -100,13 +101,13 @@ const BUYERS_DATABASE = [
         "address": "# 916D 80ft.road,\n Ideal Homes Township, \n RajaRajeshwari Nagar, \nBangalore-98 ",
         "gst": "29AAQCA0059G2ZI",
         "custom_prices": {
-            "Garbagae Cover Small Yellow": 38,
-            "Garbage Cover Small Green": 38,
-            "Garbage Cover Small Red": 38,
-            "Garbage Cover Ex.Large Yellow": 71,
-            "Garbage Cover Ex.Large Red": 71,
-            "Garbage Cover Ex.Large Green": 71,
-            "Garbage Cover Small Blue": 38
+            "Garbagae Cover Small Yellow": 36.5,
+            "Garbage Cover Small Green": 36.5,
+            "Garbage Cover Small Red": 36.5,
+            "Garbage Cover Ex.Large Yellow": 70,
+            "Garbage Cover Ex.Large Red": 70,
+            "Garbage Cover Ex.Large Green": 70,
+            "Garbage Cover Small Blue": 36.5
         }
     },
     {
@@ -141,7 +142,7 @@ const BUYERS_DATABASE = [
         "gst": "29AAMCA1315K1ZL",
         "custom_prices": {
             "Ultrasound Roll Sony-84s": 460,
-            "Ultrasound Roll Sony Type-I": 455,
+            "Ultrasound Roll Sony Type-I": 475,
             "ECG Paper Nihon kohden 210x140": 330,
             "NST Paper BPL": 190,
             "Glossy Paper 135gsm": 260,
@@ -285,7 +286,7 @@ const BUYERS_DATABASE = [
         "custom_prices": {
             "ECG Paper MagicR 105x20": 80,
             "Ultrasound Roll Durico Type-V": 695,
-            "Ultrasound gel 5kg": 340
+            "Ultrasound gel 5kg": 355
         }
     },
     {
@@ -695,7 +696,7 @@ const PRODUCTS_DATABASE = [
         "hsn": "9612",
         "gst": 18,
         "price": 400,
-        "cost_price": 0
+        "cost_price": 275
     },
     {
         "name": "Barcode Label 50x25",
@@ -870,7 +871,7 @@ const PRODUCTS_DATABASE = [
         "hsn": "90183990",
         "gst": 5,
         "price": 1745,
-        "cost_price": 0
+        "cost_price": 1350
     },
     {
         "name": "ECG Paper Mac 1200 GE Original",

@@ -1,11 +1,10 @@
-import { FileText, FolderOpen, FileSpreadsheet, CreditCard, TrendingUp } from 'lucide-react';
+import { FileText, FolderOpen, FileSpreadsheet, CreditCard, TrendingUp, Boxes } from 'lucide-react';
 
 interface Module {
   id: string;
   label: string;
   desc: string;
   icon: React.ReactNode;
-  muted?: boolean;
   href: string;
 }
 
@@ -13,48 +12,46 @@ const modules: Module[] = [
   {
     id: 'generate-bill',
     label: 'Generate Bill',
-    desc: 'Create GST invoices instantly',
-    icon: <FileText size={20} />,
+    desc: 'Create GST invoices instantly with automatic tax computation',
+    icon: <FileText size={20} strokeWidth={2} />,
     href: '/legacy/index.html',
   },
   {
     id: 'load-bills',
     label: 'Load Bills',
-    desc: 'Browse and manage saved bills',
-    icon: <FolderOpen size={20} />,
-    muted: true,
+    desc: 'Browse, edit, and print previous customer invoices',
+    icon: <FolderOpen size={20} strokeWidth={2} />,
     href: '/legacy/load-bills.html',
   },
   {
     id: 'gst-filings',
     label: 'GST Filings',
-    desc: 'Monthly sales register',
-    icon: <FileSpreadsheet size={20} />,
+    desc: 'Monthly sales register, HSN breakdowns, and tax summaries',
+    icon: <FileSpreadsheet size={20} strokeWidth={2} />,
     href: '/legacy/gst-filings.html',
   },
   {
     id: 'payments',
     label: 'Payments',
-    desc: 'Track and record collections',
-    icon: <CreditCard size={20} />,
-    muted: true,
+    desc: 'Track outstanding balances and record customer collections',
+    icon: <CreditCard size={20} strokeWidth={2} />,
     href: '/legacy/payments.html',
   },
   {
     id: 'analytics',
     label: 'Analytics',
-    desc: 'View total sales, profit, and margins',
-    icon: <TrendingUp size={20} />,
+    desc: 'Inspect sales trends, gross margins, and top buyers',
+    icon: <TrendingUp size={20} strokeWidth={2} />,
     href: '/legacy/analytics.html',
   },
+  {
+    id: 'inventory',
+    label: 'Inventory',
+    desc: 'Manage and sync live stock levels across all catalog items',
+    icon: <Boxes size={20} strokeWidth={2} />,
+    href: '/legacy/inventory.html',
+  },
 ];
-
-function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
-}
 
 function getDate() {
   return new Date().toLocaleDateString('en-IN', {
@@ -69,10 +66,10 @@ function App() {
   return (
     <div className="home-shell">
       {/* ── Top Nav ── */}
-      <nav className="top-nav">
+      <header className="top-nav">
         <div className="top-nav-brand">
-          <svg className="brand-logo" viewBox="20 40 220 90" xmlns="http://www.w3.org/2000/svg">
-              {/* R vertical stem and top loop (P shape) */}
+          <svg className="brand-logo" viewBox="20 40 220 90" xmlns="http://www.w3.org/2000/svg" aria-label="RST Logo">
+              {/* R vertical stem and top loop */}
               <path d="M 40,115 V 55 H 80 C 95,55 95,85 80,85 H 40"
                     fill="none"
                     stroke="#0033B3"
@@ -97,39 +94,44 @@ function App() {
               <polygon points="195,70 215,55 235,55 215,70"
                        fill="#00B5E2" />
           </svg>
-          <span className="brand-name">RST Marketing</span>
+          <span className="brand-name">Marketing</span>
         </div>
-        <div className="top-nav-actions">
-          <button className="top-nav-btn">Product List</button>
-          <button className="top-nav-btn">Price List</button>
-          <button className="top-nav-btn">Card</button>
-        </div>
-      </nav>
+      </header>
 
       {/* ── Hero ── */}
-      <div className="hero">
-        <p className="hero-eyebrow">{getGreeting()} · {getDate()}</p>
-        <h1 className="hero-title">What would you like to do today?</h1>
-      </div>
+      <main>
+        <section className="hero">
+          <p className="hero-date">{getDate()}</p>
+          <h1 className="hero-title">What would you like to do today?</h1>
+        </section>
 
-      {/* ── Module Grid ── */}
-      <div className="module-grid">
-        {modules.map((mod) => (
-          <a
-            key={mod.id}
-            id={mod.id}
-            href={mod.href}
-            className={`module-card ${mod.muted ? 'muted' : ''}`}
-          >
-            <div className="card-header-row">
-              <span className="card-icon">{mod.icon}</span>
-              <span className="card-label">{mod.label}</span>
-            </div>
-            <div className="card-desc">{mod.desc}</div>
-            <span className="card-arrow">→</span>
-          </a>
-        ))}
-      </div>
+        {/* ── Module Grid ── */}
+        <section className="module-grid" aria-label="Portal Navigation Modules">
+          {modules.map((mod) => (
+            <a
+              key={mod.id}
+              id={mod.id}
+              href={mod.href}
+              className="module-card"
+            >
+              <div className="card-header-row">
+                <span className="card-icon">{mod.icon}</span>
+                <h2 className="card-label">{mod.label}</h2>
+              </div>
+              <p className="card-desc">{mod.desc}</p>
+              <div className="card-footer">
+                <span className="card-arrow" aria-hidden="true">→</span>
+              </div>
+            </a>
+          ))}
+        </section>
+      </main>
+
+      {/* ── Footer ── */}
+      <footer className="home-footer">
+        <span className="footer-copy">RST Marketing · Billing Portal</span>
+        <span className="footer-copy">Clean & fast accounting</span>
+      </footer>
     </div>
   );
 }

@@ -1,0 +1,534 @@
+[
+  {
+    "name": "Bar Code Label 50mm x 30 mm",
+    "hsn": "48219010",
+    "gst": 18,
+    "price": 300,
+    "cost_price": 145
+  },
+  {
+    "name": "MedRub Sanitizer 5L",
+    "hsn": "38089400",
+    "gst": 18,
+    "price": 890,
+    "cost_price": 750
+  },
+  {
+    "name": "Bar code WAX Ribbon 55Mx300mm [LOT-031068010]",
+    "hsn": "9612",
+    "gst": 18,
+    "price": 400,
+    "cost_price": 275
+  },
+  {
+    "name": "Barcode Label 50x25",
+    "hsn": "48219010",
+    "gst": 18,
+    "price": 300,
+    "cost_price": 0
+  },
+  {
+    "name": "Barcode Label 50x25 (5000/roll)",
+    "hsn": "48219010",
+    "gst": 18,
+    "price": 560,
+    "cost_price": 0
+  },
+  {
+    "name": "Bedrolls 2 kg",
+    "hsn": "4818",
+    "gst": 18,
+    "price": 410,
+    "cost_price": 280
+  },
+  {
+    "name": "BPL Defib 57*15 Relife-900",
+    "hsn": "4811",
+    "gst": 18,
+    "price": 50,
+    "cost_price": 0
+  },
+  {
+    "name": "ECG Electrode Raxon",
+    "hsn": "90189011",
+    "gst": 5,
+    "price": 3.8,
+    "cost_price": 2.75
+  },
+  {
+    "name": "Surgical Spirit 5Kg",
+    "hsn": "34049020",
+    "gst": 18,
+    "price": 650,
+    "cost_price": 550
+  },
+  {
+    "name": "ECG Electrode Medico",
+    "hsn": "90189011",
+    "gst": 5,
+    "price": 4.22,
+    "cost_price": 3.4
+  },
+  {
+    "name": "ECG Gel 250ml",
+    "hsn": "30067000",
+    "gst": 5,
+    "price": 24,
+    "cost_price": 16
+  },
+  {
+    "name": "ECG Gel 5kg",
+    "hsn": "30067000",
+    "gst": 5,
+    "price": 350,
+    "cost_price": 235
+  },
+  {
+    "name": "ECG Paper 50x20",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 40,
+    "cost_price": 20
+  },
+  {
+    "name": "ECG Paper 80x20",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 55,
+    "cost_price": 0
+  },
+  {
+    "name": "ECG Paper 9108 D",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 330,
+    "cost_price": 130
+  },
+  {
+    "name": "ECG Roll Bionet 210x20",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 180,
+    "cost_price": 100
+  },
+  {
+    "name": "ECG paper BPL 9108",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 270,
+    "cost_price": 130
+  },
+  {
+    "name": "ECG Paper for Philips Defib",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 275,
+    "cost_price": 0
+  },
+  {
+    "name": "ECG Paper Mac 1200",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 375,
+    "cost_price": 190
+  },
+  {
+    "name": "ECG Paper Mac 400",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 200,
+    "cost_price": 100
+  },
+  {
+    "name": "ECG Paper Mac 400 GE",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 425,
+    "cost_price": 350
+  },
+  {
+    "name": "ECG Paper MagicR 105x20",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 84,
+    "cost_price": 40
+  },
+  {
+    "name": "ECG Paper Mindray",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 340,
+    "cost_price": 190
+  },
+  {
+    "name": "ECG Paper Nihon kohden 210x140",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 330,
+    "cost_price": 130
+  },
+  {
+    "name": "ECG Paper Nihon Kohden 50x100x200",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 130,
+    "cost_price": 0
+  },
+  {
+    "name": "ECG Paper Philips PageWriter",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 280,
+    "cost_price": 130
+  },
+  {
+    "name": "EEG Paste Ten20",
+    "hsn": "90183990",
+    "gst": 5,
+    "price": 1745,
+    "cost_price": 1350
+  },
+  {
+    "name": "ECG Paper Mac 1200 GE Original",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 775,
+    "cost_price": 675
+  },
+  {
+    "name": "Examination gloves nitrile",
+    "hsn": "40151900",
+    "gst": 18,
+    "price": 250,
+    "cost_price": 210
+  },
+  {
+    "name": "Garbagae Cover Small Yellow",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 38,
+    "cost_price": 0
+  },
+  {
+    "name": "Garbage Cover Black (Ex. Large)",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 75,
+    "cost_price": 46.5
+  },
+  {
+    "name": "Garbage Cover Black (large)",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 60,
+    "cost_price": 0
+  },
+  {
+    "name": "Garbage Cover Black (small)",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 33,
+    "cost_price": 21
+  },
+  {
+    "name": "Garbage Cover Blue (Large)",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 130,
+    "cost_price": 92
+  },
+  {
+    "name": "Garbage Cover Ex.Large Green",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 71,
+    "cost_price": 0
+  },
+  {
+    "name": "Garbage Cover Ex.Large Red",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 71,
+    "cost_price": 0
+  },
+  {
+    "name": "Garbage Cover Ex.Large Yellow",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 71,
+    "cost_price": 0
+  },
+  {
+    "name": "Garbage Cover Red (Large)",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 130,
+    "cost_price": 92
+  },
+  {
+    "name": "Garbage Cover Small Blue",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 38,
+    "cost_price": 0
+  },
+  {
+    "name": "Garbage Cover Small Green",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 38,
+    "cost_price": 0
+  },
+  {
+    "name": "Garbage Cover Small Red",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 38,
+    "cost_price": 0
+  },
+  {
+    "name": "Garbage Cover yellow (Large)",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 130,
+    "cost_price": 92
+  },
+  {
+    "name": "Garbage Cover yellow (small)",
+    "hsn": "39232100",
+    "gst": 18,
+    "price": 130,
+    "cost_price": 92
+  },
+  {
+    "name": "Glossy Paper 135gsm",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 270,
+    "cost_price": 185
+  },
+  {
+    "name": "Glossy Paper KENT 180gsm",
+    "hsn": "4810",
+    "gst": 18,
+    "price": 260,
+    "cost_price": 0
+  },
+  {
+    "name": "Maestros CTG Paper (112x100x150sheets)",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 180,
+    "cost_price": 0
+  },
+  {
+    "name": "Mouth piece (Spirometer tubes)",
+    "hsn": "90192010",
+    "gst": 5,
+    "price": 7,
+    "cost_price": 4.5
+  },
+  {
+    "name": "Nihon Kohden 210x140",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 330,
+    "cost_price": 130
+  },
+  {
+    "name": "NST Paper BPL",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 190,
+    "cost_price": 0
+  },
+  {
+    "name": "NST Paper Corrometrics",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 400,
+    "cost_price": 103
+  },
+  {
+    "name": "NST Paper Huntleigh",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 275,
+    "cost_price": 0
+  },
+  {
+    "name": "NST Paper Philips",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 190,
+    "cost_price": 0
+  },
+  {
+    "name": "NuPrep Gel [LOT-1420, 2027-02-01]",
+    "hsn": "30067000",
+    "gst": 5,
+    "price": 1240,
+    "cost_price": 0
+  },
+  {
+    "name": "PPT Thermal Roll 55x20",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 40,
+    "cost_price": 20
+  },
+  {
+    "name": "PPT Thermal Roll 57x20",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 32,
+    "cost_price": 21
+  },
+  {
+    "name": "Spirosafe Spirometry [BNO-SLMJA024, DEC 2028]",
+    "hsn": "90192010",
+    "gst": 5,
+    "price": 7,
+    "cost_price": 0
+  },
+  {
+    "name": "Thermal Roll 79x25",
+    "hsn": "48119094",
+    "gst": 18,
+    "price": 60,
+    "cost_price": 0
+  },
+  {
+    "name": "TMT Paper A4",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 650,
+    "cost_price": 380
+  },
+  {
+    "name": "TMT Paper A4 glossy",
+    "hsn": "48025790",
+    "gst": 18,
+    "price": 1030,
+    "cost_price": 0
+  },
+  {
+    "name": "TMT Paper Case-12",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 480,
+    "cost_price": 260
+  },
+  {
+    "name": "Ultrasound Gel 250ml",
+    "hsn": "30067000",
+    "gst": 5,
+    "price": 120,
+    "cost_price": 0
+  },
+  {
+    "name": "Ultrasound gel 5kg",
+    "hsn": "30067000",
+    "gst": 5,
+    "price": 350,
+    "cost_price": 235
+  },
+  {
+    "name": "Ultrasound Roll Durico Type-V",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 700,
+    "cost_price": 636
+  },
+  {
+    "name": "Ultrasound Roll Sony Type-I",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 500,
+    "cost_price": 436
+  },
+  {
+    "name": "Ultrasound Roll Sony Type-V",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 950,
+    "cost_price": 836
+  },
+  {
+    "name": "Ultrasound Roll Sony-84s",
+    "hsn": "39202090",
+    "gst": 18,
+    "price": 460,
+    "cost_price": 0
+  },
+  {
+    "name": "Wax Ribbon (110x300mm)",
+    "hsn": "96121090",
+    "gst": 18,
+    "price": 260,
+    "cost_price": 0
+  },
+  {
+    "name": "Wax Ribbon 55mmx74 mtr [LOT-031068010]",
+    "hsn": "96121090",
+    "gst": 18,
+    "price": 100,
+    "cost_price": 65
+  },
+  {
+    "name": "ECG Paper Mac 2000",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 380,
+    "cost_price": 0
+  },
+  {
+    "name": "ECG Paper Mac 2000 GE",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 800,
+    "cost_price": 0
+  },
+  {
+    "name": "Ultrasound Gel 5kg",
+    "hsn": "30067000",
+    "gst": 5,
+    "price": 360,
+    "cost_price": 235
+  },
+  {
+    "name": "ECG Paper MAC 1200",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 350,
+    "cost_price": 190
+  },
+  {
+    "name": "Glossy Paper 180gsm",
+    "hsn": "4811",
+    "gst": 18,
+    "price": 260,
+    "cost_price": 140
+  },
+  {
+    "name": "ECG Paper Philips Page writer(100 sheets)",
+    "hsn": "4811",
+    "gst": 18,
+    "price": 250,
+    "cost_price": 0
+  },
+  {
+    "name": "PPT Roll 78x50",
+    "hsn": "4823",
+    "gst": 18,
+    "price": 95,
+    "cost_price": 0
+  },
+  {
+    "name": "PPT Thermal Roll 55x20mm",
+    "hsn": "48119099",
+    "gst": 18,
+    "price": 36,
+    "cost_price": 20
+  }
+]

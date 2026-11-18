@@ -1,52 +1,52 @@
 /* ============================================================
    GST BILLING REDESIGN THEME OVERRIDE
-   Palette: Warm Beige (#f0e8de) · Terracotta (#c1603c) · Warm Dark Brown (#2c1a0e)
+   Palette: Chalk White (#F2F1EC) · Ink Black (#06080F)
    ============================================================ */
 
 :root {
-    --bg-color:       #f0e8de;
-    --editor-bg:      #faf8f5;
-    --editor-border:  rgba(0, 0, 0, 0.07);
-    --text-color:     #2c1a0e;
-    --text-muted:     #7a6352;
-    --accent-color:   #c1603c;
-    --accent-glow:    rgba(193, 96, 60, 0.08);
-    --border-color:   rgba(0, 0, 0, 0.07);
-    --border-dark:    #c1603c;
-    --shadow-sm:      0 1px 4px rgba(0, 0, 0, 0.06);
-    --shadow-md:      0 1px 4px rgba(0, 0, 0, 0.06);
-    --shadow-lg:      0 2px 8px rgba(0, 0, 0, 0.08);
+    --bg-color:       #F2F1EC;
+    --editor-bg:      #F2F1EC;
+    --editor-border:  rgba(6, 8, 15, 0.15);
+    --text-color:     #06080F;
+    --text-muted:     rgba(6, 8, 15, 0.65);
+    --accent-color:   #06080F;
+    --accent-glow:    rgba(6, 8, 15, 0.06);
+    --border-color:   rgba(6, 8, 15, 0.15);
+    --border-dark:    #06080F;
+    --shadow-sm:      0 1px 4px rgba(6, 8, 15, 0.05);
+    --shadow-md:      0 1px 4px rgba(6, 8, 15, 0.05);
+    --shadow-lg:      0 2px 8px rgba(6, 8, 15, 0.08);
     --glass-blur:     12px;
 }
 
 /* ── Typography & Global Elements ──────────────────── */
 body {
-    background-color: #f0e8de !important;
+    background-color: #F2F1EC !important;
     background-image: none !important;
-    color: #2c1a0e !important;
+    color: #06080F !important;
     font-family: 'Outfit', 'Inter', -apple-system, sans-serif !important;
 }
 
 h1, h2, h3, h4, h5, h6 {
-    color: #2c1a0e !important;
+    color: #06080F !important;
     font-family: 'Outfit', 'Inter', -apple-system, sans-serif;
 }
 
 p, span, label, td, th, li {
-    color: #2c1a0e;
+    color: #06080F;
 }
 
 .text-muted, .state-msg, .buyer-meta, .amount-label,
 .month-count, .chip-label, .stat-label, .section h3,
 .footer-copy {
-    color: #7a6352 !important;
+    color: rgba(6, 8, 15, 0.65) !important;
 }
 
 /* Page Titles and confidents */
 .page-title, .buyer-heading, .filing-title, .section-header h2 {
     font-family: 'Playfair Display', Georgia, serif !important;
     font-weight: 700 !important;
-    color: #2c1a0e !important;
+    color: #06080F !important;
     background: none !important;
     -webkit-text-fill-color: initial !important;
     -webkit-background-clip: initial !important;
@@ -76,9 +76,9 @@ p, span, label, td, th, li {
 .filing-table-wrapper,
 .bill-table-wrapper,
 .rev-card {
-    background: #faf8f5 !important;
-    border: 1px solid rgba(0, 0, 0, 0.07) !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+    background: #F2F1EC !important;
+    border: 1px solid rgba(6, 8, 15, 0.15) !important;
+    box-shadow: 0 1px 4px rgba(6, 8, 15, 0.05) !important;
     border-radius: 6px !important;
     transform: none !important;
     transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
@@ -89,8 +89,8 @@ p, span, label, td, th, li {
 .buyer-card:hover,
 .buyer-accordion:hover,
 .rev-card:hover {
-    border-color: rgba(193, 96, 60, 0.35) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+    border-color: #06080F !important;
+    box-shadow: 0 2px 8px rgba(6, 8, 15, 0.12) !important;
     transform: none !important;
 }
 
@@ -106,9 +106,9 @@ p, span, label, td, th, li {
 
 /* ── Navigation Top Bar & Back Button ───────────────── */
 .phone-nav {
-    background: rgba(240, 232, 222, 0.9) !important;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+    background: rgba(242, 241, 236, 0.95) !important;
+    border-bottom: 1px solid rgba(6, 8, 15, 0.15) !important;
+    box-shadow: 0 1px 4px rgba(6, 8, 15, 0.04) !important;
     backdrop-filter: blur(12px) !important;
     -webkit-backdrop-filter: blur(12px) !important;
     height: 64px !important;
@@ -118,8 +118,8 @@ button.nav-back-btn,
 .nav-back-btn {
     background: transparent !important;
     box-shadow: none !important;
-    border: none !important;
-    color: #c1603c !important;
+    border: 1px solid rgba(6, 8, 15, 0.15) !important;
+    color: #06080F !important;
     font-family: 'Outfit', sans-serif !important;
     font-weight: 600 !important;
     font-size: 0.9rem !important;
@@ -131,18 +131,18 @@ button.nav-back-btn,
     gap: 6px !important;
     cursor: pointer !important;
     border-radius: 4px !important;
-    transition: background-color 0.15s ease !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
 }
 
 button.nav-back-btn:hover,
 .nav-back-btn:hover {
-    background: rgba(193, 96, 60, 0.08) !important;
-    color: #a64e2d !important;
+    background: #06080F !important;
+    color: #F2F1EC !important;
     transform: none !important;
 }
 
 .nav-title {
-    color: #2c1a0e !important;
+    color: #06080F !important;
     font-family: 'Outfit', sans-serif !important;
     font-weight: 700 !important;
     font-size: 0.95rem !important;
@@ -150,9 +150,9 @@ button.nav-back-btn:hover,
 }
 
 .nav-action-btn {
-    background: rgba(193, 96, 60, 0.08) !important;
-    color: #c1603c !important;
-    border: 1px solid rgba(193, 96, 60, 0.15) !important;
+    background: transparent !important;
+    color: #06080F !important;
+    border: 1px solid rgba(6, 8, 15, 0.2) !important;
     border-radius: 4px !important;
     font-family: 'Outfit', sans-serif !important;
     font-weight: 600 !important;
@@ -164,8 +164,8 @@ button.nav-back-btn:hover,
 }
 
 .nav-action-btn:hover {
-    background: rgba(193, 96, 60, 0.15) !important;
-    color: #a64e2d !important;
+    background: #06080F !important;
+    color: #F2F1EC !important;
 }
 
 /* Offset page layout for top nav */
@@ -199,8 +199,9 @@ button.nav-back-btn:hover,
     text-transform: uppercase !important;
     font-size: 0.72rem !important;
     letter-spacing: 0.05em !important;
-    background: rgba(193, 96, 60, 0.06) !important;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
+    background: rgba(6, 8, 15, 0.06) !important;
+    color: #06080F !important;
+    border-bottom: 1px solid rgba(6, 8, 15, 0.15) !important;
     padding: 12px 16px !important;
 }
 
@@ -208,28 +209,28 @@ button.nav-back-btn:hover,
 .bill-table-wrapper td,
 .table-wrapper td {
     padding: 12px 16px !important;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
-    color: #2c1a0e !important;
+    border-bottom: 1px solid rgba(6, 8, 15, 0.08) !important;
+    color: #06080F !important;
 }
 
 .filing-table-wrapper thead tr,
 .bill-table-wrapper thead tr,
 .table-wrapper thead tr {
-    background: rgba(193, 96, 60, 0.06) !important;
+    background: rgba(6, 8, 15, 0.06) !important;
 }
 
 .filing-table-wrapper tbody tr:hover,
 .bill-table-wrapper tbody tr:hover,
 .table-wrapper tbody tr:hover {
-    background: rgba(193, 96, 60, 0.04) !important;
+    background: rgba(6, 8, 15, 0.04) !important;
 }
 
 /* ── Tap Targets & Input Sizes ─────────────────────── */
 input, select, textarea {
-    background: #ffffff !important;
-    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    background: #F2F1EC !important;
+    border: 1px solid rgba(6, 8, 15, 0.2) !important;
     border-radius: 4px !important;
-    color: #2c1a0e !important;
+    color: #06080F !important;
     font-size: 0.92rem !important;
     height: 44px !important; /* Minimum tap target */
     padding: 0 12px !important;
@@ -246,13 +247,13 @@ textarea {
 }
 
 input:focus, select:focus, textarea:focus {
-    border-color: #c1603c !important;
-    background: #ffffff !important;
-    box-shadow: 0 0 0 2px rgba(193, 96, 60, 0.15) !important;
+    border-color: #06080F !important;
+    background: #F2F1EC !important;
+    box-shadow: 0 0 0 2px rgba(6, 8, 15, 0.15) !important;
 }
 
 input::placeholder, textarea::placeholder {
-    color: #b5a190 !important;
+    color: rgba(6, 8, 15, 0.45) !important;
 }
 
 /* Primary Action Buttons */
@@ -290,7 +291,7 @@ input::placeholder, textarea::placeholder {
     cursor: pointer !important;
     transition: all 0.15s ease !important;
     box-shadow: none !important;
-    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border: 1px solid rgba(6, 8, 15, 0.15) !important;
 }
 
 /* Accent styled action buttons */
@@ -299,9 +300,9 @@ input::placeholder, textarea::placeholder {
 .btn-generate,
 .btn-print-gst,
 .qp-btn-confirm {
-    background: #c1603c !important;
-    color: #ffffff !important;
-    border: none !important;
+    background: #06080F !important;
+    color: #F2F1EC !important;
+    border: 1px solid #06080F !important;
 }
 
 #saveBillBtn:hover,
@@ -309,7 +310,9 @@ input::placeholder, textarea::placeholder {
 .btn-generate:hover,
 .btn-print-gst:hover,
 .qp-btn-confirm:hover {
-    background: #a64e2d !important;
+    background: #06080F !important;
+    opacity: 0.9 !important;
+    color: #F2F1EC !important;
 }
 
 /* Secondary Actions */
@@ -322,9 +325,9 @@ input::placeholder, textarea::placeholder {
 .qp-btn-cancel,
 .btn-back-folder,
 .btn-cancel {
-    background: #ffffff !important;
-    color: #2c1a0e !important;
-    border: 1px solid rgba(0, 0, 0, 0.15) !important;
+    background: #F2F1EC !important;
+    color: #06080F !important;
+    border: 1px solid rgba(6, 8, 15, 0.25) !important;
 }
 
 #printBtn:hover,
@@ -336,8 +339,9 @@ input::placeholder, textarea::placeholder {
 .qp-btn-cancel:hover,
 .btn-back-folder:hover,
 .btn-cancel:hover {
-    background: rgba(193, 96, 60, 0.06) !important;
-    border-color: #c1603c !important;
+    background: #06080F !important;
+    color: #F2F1EC !important;
+    border-color: #06080F !important;
 }
 
 /* Mobile Modals and primary actions */
@@ -387,7 +391,7 @@ input::placeholder, textarea::placeholder {
     width: 20px !important;
     height: 20px !important;
     margin: 0 !important;
-    color: #c1603c !important;
+    color: #06080F !important;
     display: inline-block !important;
     vertical-align: middle !important;
     filter: none !important;
@@ -403,6 +407,7 @@ input::placeholder, textarea::placeholder {
     align-items: center !important;
     gap: 8px !important;
     font-family: 'Outfit', sans-serif !important;
+    color: #06080F !important;
 }
 
 .month-year-sub,
@@ -410,7 +415,7 @@ input::placeholder, textarea::placeholder {
 .buyer-card .latest-date,
 .rev-card-sub {
     font-size: 0.82rem !important;
-    color: #7a6352 !important;
+    color: rgba(6, 8, 15, 0.65) !important;
     font-weight: 400 !important;
     margin-top: 4px !important;
 }
@@ -427,7 +432,7 @@ input::placeholder, textarea::placeholder {
     font-family: 'Outfit', sans-serif !important;
     font-size: 1.3rem !important;
     font-weight: 700 !important;
-    color: #2c1a0e !important;
+    color: #06080F !important;
     background: none !important;
     -webkit-text-fill-color: initial !important;
 }
@@ -439,7 +444,7 @@ input::placeholder, textarea::placeholder {
     letter-spacing: 0.08em !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
-    color: #7a6352 !important;
+    color: rgba(6, 8, 15, 0.65) !important;
 }
 
 /* Overlays / Modals layout styling */
@@ -448,7 +453,7 @@ input::placeholder, textarea::placeholder {
 .qp-overlay,
 .filing-overlay,
 .analytics-overlay {
-    background: rgba(44, 26, 14, 0.4) !important;
+    background: rgba(6, 8, 15, 0.65) !important;
     backdrop-filter: blur(4px) !important;
     -webkit-backdrop-filter: blur(4px) !important;
 }
@@ -465,7 +470,7 @@ input::placeholder, textarea::placeholder {
     }
 }
 
-/* High-priority text color overrides for readability on off-white cards */
+/* High-priority text color overrides for readability on cards */
 .buyer-name-text,
 .buyer-name,
 .buyer-list-name,
@@ -473,5 +478,32 @@ input::placeholder, textarea::placeholder {
 .bs-name,
 .buyer-name-text *,
 .buyer-name * {
-    color: #2c1a0e !important;
+    color: #06080F !important;
+}
+
+
+/* ── Impeccable Craft Refinements ── */
+::selection {
+    background: #06080F !important;
+    color: #F2F1EC !important;
+}
+
+::-webkit-scrollbar {
+    width: 6px !important;
+    height: 6px !important;
+}
+::-webkit-scrollbar-track {
+    background: #F2F1EC !important;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(6, 8, 15, 0.25) !important;
+    border-radius: 3px !important;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #06080F !important;
+}
+
+a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid #06080F !important;
+    outline-offset: 2px !important;
 }

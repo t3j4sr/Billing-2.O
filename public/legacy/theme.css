@@ -507,3 +507,39 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     outline: 2px solid #06080F !important;
     outline-offset: 2px !important;
 }
+
+/* ── Autocomplete Dropdowns (Buyer & Product) ── */
+.autocomplete-dropdown {
+    background: #F2F1EC !important;
+    border: 1px solid rgba(6, 8, 15, 0.22) !important;
+    box-shadow: 0 8px 24px rgba(6, 8, 15, 0.14) !important;
+}
+
+.autocomplete-item {
+    color: #06080F !important;
+    border-bottom: 1px solid rgba(6, 8, 15, 0.1) !important;
+}
+
+.autocomplete-item:hover {
+    background: rgba(6, 8, 15, 0.08) !important;
+    color: #06080F !important;
+}
+
+.autocomplete-item strong {
+    color: #06080F !important;
+}
+
+.autocomplete-item span {
+    color: rgba(6, 8, 15, 0.68) !important;
+}
+
+.autocomplete-item.show-all-btn {
+    background: rgba(6, 8, 15, 0.05) !important;
+    color: #06080F !important;
+    border-top: 1px dashed rgba(6, 8, 15, 0.3) !important;
+}
+
+.autocomplete-item.show-all-btn:hover {
+    background: #06080F !important;
+    color: #F2F1EC !important;
+}

@@ -1759,11 +1759,10 @@ button:disabled {
     top: 100%;
     left: 0;
     right: 0;
-    background: rgba(30, 30, 30, 0.95);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--border-color);
+    background: #F2F1EC;
+    border: 1px solid rgba(6, 8, 15, 0.22);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 8px 24px rgba(6, 8, 15, 0.14);
     z-index: 1000;
     max-height: 250px;
     overflow-y: auto;
@@ -1774,10 +1773,10 @@ button:disabled {
 .autocomplete-item {
     padding: 10px 12px;
     cursor: pointer;
-    border-bottom: 1px solid var(--border-color);
-    transition: background 0.2s ease;
+    border-bottom: 1px solid rgba(6, 8, 15, 0.1);
+    transition: background 0.15s ease;
     font-size: 0.9rem;
-    color: var(--text-color);
+    color: #06080F;
 }
 
 .autocomplete-item:last-child {
@@ -1785,20 +1784,20 @@ button:disabled {
 }
 
 .autocomplete-item:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--accent-color);
+    background: rgba(6, 8, 15, 0.08);
+    color: #06080F;
 }
 
 .autocomplete-item strong {
     display: block;
     font-weight: 600;
     margin-bottom: 2px;
-    color: var(--accent-color);
+    color: #06080F;
 }
 
 .autocomplete-item span {
     font-size: 0.75rem;
-    color: #06080F;
+    color: rgba(6, 8, 15, 0.68);
     display: block;
     white-space: nowrap;
     overflow: hidden;
@@ -1807,17 +1806,17 @@ button:disabled {
 
 .autocomplete-item.show-all-btn {
     text-align: center;
-    background: var(--accent-glow);
-    color: var(--accent-color);
+    background: rgba(6, 8, 15, 0.05);
+    color: #06080F;
     font-weight: 700;
-    border-top: 1px dashed var(--accent-color);
+    border-top: 1px dashed rgba(6, 8, 15, 0.3);
     font-size: 0.85rem;
     padding: 12px;
 }
 
 .autocomplete-item.show-all-btn:hover {
-    background: rgba(6, 8, 15, 0.15);
-    color: var(--accent-color);
+    background: #06080F;
+    color: #F2F1EC;
 }
 
 /* ========================================

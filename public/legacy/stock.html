@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Stock</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/icon-180.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#ffd257">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&display=swap">
+    <style>
+        @view-transition { navigation: auto; }
+        :root { color-scheme: light dark; --pg: #fff; --ink: #071f5c; }
+        @media (prefers-color-scheme: dark) { :root { --pg: #04143f; --ink: #fff; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100dvh; background: var(--pg); color: var(--ink); font: 500 17px/1.4 'Anek Latin', system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+        header { background: #ffd257; color: #071f5c; padding: calc(8px + env(safe-area-inset-top)) 20px 18px; }
+        a { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -7px; padding-right: 14px; color: inherit; text-decoration: none; font-weight: 600; }
+        a:focus-visible { outline: 3px solid #071f5c; }
+        a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+        h1 { margin: 0; font-size: 36px; line-height: 1.05; font-weight: 700; }
+        main { display: grid; justify-items: center; text-align: center; padding: 72px 24px; }
+        main img { width: min(280px, 70vw); }
+        main p { margin: 18px 0 0; font-size: 19px; }
+    </style>
+</head>
+<body>
+    <header><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a><h1>Stock</h1></header>
+    <main><img src="/art/stock.webp" alt=""><p>Coming soon</p></main>
+</body>
+</html>

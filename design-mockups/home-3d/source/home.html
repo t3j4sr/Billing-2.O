@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&display=block"><link rel=stylesheet href=base.css><script src="https://unpkg.com/lucide@0.564.0"></script><body><style>
+body{font-family:'Anek Latin';background:#cfe5f6;color:#071f5c}
+.dark .scr,.dark .desk{background:#04143f;color:#fff}body.dark{background:#0a2a80}.dark .cap{color:#dbe7ff}
+.wrap{padding:4px 14px 22px;flex:1;display:grid;grid-template-rows:auto 1fr;gap:20px}
+.g{display:grid;gap:10px;grid-template:'n n' 1.22fr 'p b' 1fr 's r' 1fr 'g g' .6fr/1fr 1fr}
+.t{position:relative;border-radius:26px;color:#071f5c;padding:15px 17px}.t b{display:block;font-size:22px;font-weight:700;line-height:1.1;position:relative;z-index:2}.t span{font-size:16px;font-weight:500;position:relative;z-index:2}.t strong{display:block;font-size:27px;font-weight:800;line-height:1.05;letter-spacing:-.02em;position:relative;z-index:2}
+.t img{position:absolute;z-index:1}
+.n{grid-area:n;background:radial-gradient(120% 120% at 20% 0,#1747c4,#0a2f86 60%,#08276f);color:#fff}.n b{font-size:47px;font-weight:800;letter-spacing:-.02em;line-height:.95;margin:4px 0 6px}
+.dark .n{background:radial-gradient(120% 120% at 20% 0,#3b74ff,#1b4fdc 60%,#1540b8)}
+.p{grid-area:p;background:radial-gradient(130% 130% at 15% 0,#4fd3f5,#19b9e4 65%)}.b{grid-area:b;background:radial-gradient(130% 130% at 15% 0,#ffab91,#ff8466 65%)}
+.s{grid-area:s;background:radial-gradient(130% 130% at 15% 0,#ffe48f,#ffcf4a 65%)}.r{} .sa{grid-area:r;background:radial-gradient(130% 130% at 15% 0,#ffd3da,#f8aebb 65%)}.gs{grid-area:g;background:radial-gradient(110% 160% at 10% 0,#e6f0ff,#c3d8f7 70%)}
+.n img{height:128%;right:-8px;bottom:-8%}.p img{width:80%;right:-9px;bottom:-9px}.b img{width:67%;right:-5px;bottom:-9px}.s img{width:77%;right:-9px;bottom:-9px}.sa img{width:66%;right:-4px;bottom:-9px}.gs img{height:148%;right:8px;bottom:-10%}
+.add{position:absolute!important;left:17px;bottom:17px;height:48px;padding:0 18px 0 13px;border-radius:24px;background:#fff;color:#0a2f86;display:flex;align-items:center;gap:6px;font-size:17px!important;font-weight:700!important}
+.desk .wrap{height:100%;padding:24px 28px 28px;gap:34px}.desk .g{gap:16px;grid-template:'n n p b' 1fr 'n n s r' 1fr 'g g g g' .4fr/1fr 1fr 1fr 1fr}.desk .t{border-radius:30px;padding:22px 25px}.desk .t b{font-size:28px}.desk .t span{font-size:18.500px}.desk .t strong{font-size:36px}
+.desk .n b{font-size:84px}.desk .n img{height:104%;right:-14px;bottom:-1%}.desk .add{left:25px;bottom:26px;height:60px;border-radius:30px;font-size:21px!important;padding:0 26px 0 19px}.desk .gs img{height:165%;right:26px}.desk .p img{width:80%}.desk .b img,.desk .sa img{width:68%}
+.cl{position:absolute;inset:0;border-radius:inherit;overflow:hidden}.n b{font-size:56px;line-height:.86}.desk .n b{font-size:112px;margin-bottom:14px}.b img{width:61%}.desk .b img{width:64%}.gs img{height:122%;bottom:-9%}.desk .gs img{height:124%;bottom:-9%}.desk .n img{height:108%;right:-30px;bottom:-3%}
+.desk .n b{font-size:92px}.desk .n img{height:88%;right:-12px;bottom:0}</style><script src=base.js></script><script>
+const T=(c,n,v,s,i)=>`<div class="t ${c}"><b>${n}</b>${v?`<strong class="n0">${v}</strong>`:''}<span>${s}</span><div class="cl"><img src="${i}-c.png"></div>${i=="gst"?`<img src="gst-s.png">`:""}</div>`;
+const G=`<div class="g"><div class="t n"><b>New<br>bill</b><span>Next number is 249</span><div class="cl"><img src="bill-c.png"></div><img src="bill-s.png"><span class="add">${ic('plus',24)}Start</span></div>${T('p','Payments','₹48,140','to collect','pay')+T('b','Bills','23','this month','bills')+T('s','Stock','','Coming soon','stock')+T('sa','Sales','₹1,26,500','in December','sales')+T('gs','GST filing','','December, 23 bills','gst')}</div>`;
+const dk=location.hash=='#dark';if(dk)document.body.className='dark';const lg=h=>dk?logo('#fff','#19b9e4',h):logo('#0a2f86','#19b9e4',h);
+show(`<div class="wrap"><div class="r sb" style="padding:8px 6px 0">${lg(27)}<span style="font-size:17px;font-weight:600">Sat, 26 Dec</span></div>${G}</div>`,`<div class="wrap"><div class="r sb">${lg(33)}<span style="font-size:20px;font-weight:600">Saturday, 26 December</span></div>${G}</div>`);
+</script>

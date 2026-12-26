@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Print test</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&display=swap">
+    <style>
+        body { margin: 0; padding: calc(28px + env(safe-area-inset-top)) 20px 40px; background: #fff; color: #071f5c; font: 500 18px/1.4 'Anek Latin', system-ui, sans-serif; }
+        h1 { margin: 0 0 8px; font-size: 36px; line-height: 1.05; } ol { padding-left: 22px; } li { margin: 8px 0; }
+        button { width: 100%; min-height: 60px; margin-top: 12px; border: 0; border-radius: 17px; background: #0a2f86; color: #fff; font: 600 19px 'Anek Latin', system-ui, sans-serif; }
+    </style>
+</head>
+<body>
+    <h1>Print test</h1>
+    <p>This uses a made-up bill. It is not connected to your data.</p>
+    <ol><li>Tap the button below.</li><li>Tap "Print, WhatsApp or save".</li><li>Try Print, then try WhatsApp. Check the file name.</li></ol>
+    <button type="button" id="go">Make the test bill</button>
+    <script src="pdf-share.js"></script>
+    <script>
+        // The bill layout is read from the real New bill page, so this tests the real format.
+        document.getElementById('go').onclick = async () => {
+            const d = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html');
+            const set = (id, v) => { d.getElementById(id).textContent = v; };
+            Object.entries({ pInvoiceNo: 'TEST/26-27', pInvoiceDate: '26/12/2026', pBuyerName: 'Test Hospital', pBuyerAddress: '#1, Sample Road,\nBangalore-560001', pBuyerGst: '29ABCDE1234F1Z5', pTotalAmount: '3560.00', pTotalCGST: '289.20', pTotalSGST: '289.20', pGrandTotal: '4138.00', pAmountWords: 'Rupees Four Thousand One Hundred and Thirty Eight Only', pTaxWords: 'Rupees Five Hundred and Seventy Eight and Forty Paisa Only' }).forEach(([k, v]) => set(k, v));
+            d.getElementById('pItemsBody').innerHTML = [['ECG Gel 250ml', 3006, 20, '24.00', '480.00'], ['MedRub Sanitizer 5L', 4811, 2, '890.00', '1780.00'], ['Surgical Spirit 5Kg', 4811, 2, '650.00', '1300.00']].map((r, i) => `<div class="item-row"><div class="val-c">${i + 1}</div><div class="desc">${r[0]}</div><div class="val-c">${r[1]}</div><div class="val-c">${r[2]} nos.</div><div class="val-r">${r[3]}</div><div class="val-r">${r[4]}</div></div>`).join('');
+            d.getElementById('taxTableHead').innerHTML = '<tr><th rowspan="2">Tax %</th><th rowspan="2">Taxable Value</th><th colspan="2">Central Tax</th><th colspan="2">State Tax</th><th rowspan="2">Total Tax Amount</th></tr><tr><th>%</th><th>Amount</th><th>%</th><th>Amount</th></tr>';
+            d.getElementById('pTaxBody').innerHTML = [['5.0%', '480.00', '2.5%', '12.00', '24.00'], ['18.0%', '3080.00', '9.0%', '277.20', '554.40']].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+            d.getElementById('generateBillSection').style.display = 'block';
+            RSTPdf.open({ name: 'RST-TEST-Test-Hospital.pdf', title: 'Test bill', onePage: true, source: d });
+        };
+    </script>
+</body>
+</html>

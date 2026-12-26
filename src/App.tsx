@@ -1,139 +1,98 @@
-import { FileText, FolderOpen, FileSpreadsheet, CreditCard, TrendingUp, Boxes } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { loadHomeNumbers, type HomeNumbers } from './homeNumbers';
 
-interface Module {
-  id: string;
-  label: string;
-  desc: string;
-  icon: React.ReactNode;
-  href: string;
-}
+const rupees = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
 
-const modules: Module[] = [
-  {
-    id: 'generate-bill',
-    label: 'Generate Bill',
-    desc: 'Create GST invoices instantly with automatic tax computation',
-    icon: <FileText size={20} strokeWidth={2} />,
-    href: '/legacy/index.html',
-  },
-  {
-    id: 'load-bills',
-    label: 'Load Bills',
-    desc: 'Browse, edit, and print previous customer invoices',
-    icon: <FolderOpen size={20} strokeWidth={2} />,
-    href: '/legacy/load-bills.html',
-  },
-  {
-    id: 'gst-filings',
-    label: 'GST Filings',
-    desc: 'Monthly sales register, HSN breakdowns, and tax summaries',
-    icon: <FileSpreadsheet size={20} strokeWidth={2} />,
-    href: '/legacy/gst-filings.html',
-  },
-  {
-    id: 'payments',
-    label: 'Payments',
-    desc: 'Track outstanding balances and record customer collections',
-    icon: <CreditCard size={20} strokeWidth={2} />,
-    href: '/legacy/payments.html',
-  },
-  {
-    id: 'analytics',
-    label: 'Analytics',
-    desc: 'Inspect sales trends, gross margins, and top buyers',
-    icon: <TrendingUp size={20} strokeWidth={2} />,
-    href: '/legacy/analytics.html',
-  },
-  {
-    id: 'inventory',
-    label: 'Inventory',
-    desc: 'Manage and sync live stock levels across all catalog items',
-    icon: <Boxes size={20} strokeWidth={2} />,
-    href: '/legacy/inventory.html',
-  },
-];
-
-function getDate() {
-  return new Date().toLocaleDateString('en-IN', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-}
-
-function App() {
+function Logo() {
   return (
-    <div className="home-shell">
-      {/* ── Top Nav ── */}
-      <header className="top-nav">
-        <div className="top-nav-brand">
-          <svg className="brand-logo" viewBox="20 40 220 90" xmlns="http://www.w3.org/2000/svg" aria-label="RST Logo">
-              {/* R vertical stem and top loop */}
-              <path d="M 40,115 V 55 H 80 C 95,55 95,85 80,85 H 40"
-                    fill="none"
-                    stroke="#0033B3"
-                    strokeWidth="16"
-                    strokeLinecap="round"
-                    strokeLinejoin="round" />
-              {/* R leg, S wave, and T top bar */}
-              <path d="M 55,85 C 55,100 60,115 80,115 H 115 C 132,115 132,85 115,85 H 105 C 88,85 88,55 105,55 H 175"
-                    fill="none"
-                    stroke="#0033B3"
-                    strokeWidth="16"
-                    strokeLinecap="round"
-                    strokeLinejoin="round" />
-              {/* T Vertical Stem */}
-              <path d="M 175,55 V 115"
-                    fill="none"
-                    stroke="#0033B3"
-                    strokeWidth="16"
-                    strokeLinecap="round"
-                    strokeLinejoin="round" />
-              {/* T top-right accent slash */}
-              <polygon points="195,70 215,55 235,55 215,70"
-                       fill="#00B5E2" />
-          </svg>
-          <span className="brand-name">Marketing</span>
-        </div>
-      </header>
-
-      {/* ── Hero ── */}
-      <main>
-        <section className="hero">
-          <p className="hero-date">{getDate()}</p>
-          <h1 className="hero-title">What would you like to do today?</h1>
-        </section>
-
-        {/* ── Module Grid ── */}
-        <section className="module-grid" aria-label="Portal Navigation Modules">
-          {modules.map((mod) => (
-            <a
-              key={mod.id}
-              id={mod.id}
-              href={mod.href}
-              className="module-card"
-            >
-              <div className="card-header-row">
-                <span className="card-icon">{mod.icon}</span>
-                <h2 className="card-label">{mod.label}</h2>
-              </div>
-              <p className="card-desc">{mod.desc}</p>
-              <div className="card-footer">
-                <span className="card-arrow" aria-hidden="true">→</span>
-              </div>
-            </a>
-          ))}
-        </section>
-      </main>
-
-      {/* ── Footer ── */}
-      <footer className="home-footer">
-        <span className="footer-copy">RST Marketing · Billing Portal</span>
-        <span className="footer-copy">Clean & fast accounting</span>
-      </footer>
-    </div>
+    <svg className="logo" viewBox="28 28 382 130" role="img" aria-label="RST Marketing">
+      <path d="M34 43H118a29 29 0 0 1 0 59H62a19 19 0 0 0-19 19V157M104 102L140 144H252a21 21 0 0 0 0-42H190a29 29 0 0 1 0-59H325V157" fill="none" stroke="currentColor" strokeWidth="26" />
+      <path d="M362 30H406L392 56H346Z" fill="#19b9e4" />
+    </svg>
   );
 }
 
-export default App;
+function Tile({ area, href, title, art, children }: { area: string; href: string; title: string; art: string; children: ReactNode }) {
+  const pops = area === 'gst';
+  return (
+    <a className={`tile ${area}`} href={href}>
+      <h2>{title}</h2>
+      {children}
+      <span className="clip"><img src={`/art/${art}.webp`} alt="" /></span>
+      {pops && <img className="top" src={`/art/${art}-top.webp`} alt="" />}
+    </a>
+  );
+}
+
+// The number keeps its space while loading, so nothing jumps.
+function Amount({ value }: { value?: string }) {
+  return <strong className={value ? 'num' : 'num wait'}>{value || '\u00a0'}</strong>;
+}
+
+export default function App() {
+  const [data, setData] = useState<HomeNumbers | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    let last = 0;
+    const refresh = () => {
+      if (document.visibilityState === 'hidden' || Date.now() - last < 3000) return;
+      last = Date.now();
+      const today = new Date();
+      setNow(today);
+      loadHomeNumbers(today).then(
+        (d) => { setData(d); setFailed(false); },
+        () => setFailed(true),
+      );
+    };
+    refresh();
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('online', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.removeEventListener('pageshow', refresh);
+      window.removeEventListener('online', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
+  const month = now.toLocaleDateString('en-IN', { month: 'long' });
+  const show = !failed || data;
+
+  return (
+    <div className="home">
+      <header>
+        <h1><Logo /></h1>
+        <time className="short">{now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</time>
+        <time className="long">{now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</time>
+      </header>
+      {failed && <p className="offline" role="status">Numbers could not load. Check your internet.</p>}
+      <main>
+        <a className="tile bill" href="/legacy/index.html">
+          <h2>New<br />bill</h2>
+          <p>{data ? `Next number is ${data.next}` : '\u00a0'}</p>
+          <span className="clip"><img src="/art/bill.webp" alt="" /></span>
+          <img className="top" src="/art/bill-top.webp" alt="" />
+          <span className="start">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Start
+          </span>
+        </a>
+        <Tile area="pay" href="/legacy/payments.html" title="Payments" art="pay">
+          {show && <><Amount value={data ? rupees(data.toCollect) : undefined} /><p>to collect</p></>}
+        </Tile>
+        <Tile area="bills" href="/legacy/load-bills.html" title="Bills" art="bills">
+          {show && <><Amount value={data ? String(data.monthBills) : undefined} /><p>this month</p></>}
+        </Tile>
+        <Tile area="stock" href="/legacy/stock.html" title="Stock" art="stock"><p>Coming soon</p></Tile>
+        <Tile area="sales" href="/legacy/analytics.html" title="Sales" art="sales">
+          {show && <><Amount value={data ? rupees(data.monthSales) : undefined} /><p>in {month}</p></>}
+        </Tile>
+        <Tile area="gst" href="/legacy/gst-filings.html" title="GST filing" art="gst">
+          <p>{month}{data ? `, ${data.gstBills} ${data.gstBills === 1 ? 'bill' : 'bills'}` : ''}</p>
+        </Tile>
+      </main>
+    </div>
+  );
+}

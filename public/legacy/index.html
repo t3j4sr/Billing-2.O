@@ -3,74 +3,35 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GST Invoice Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>New bill</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/icon-180.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="RST Billing">
+    <meta name="theme-color" content="#0a2f86">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="theme.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&display=swap">
 
     <!-- Supabase JavaScript Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
-        /* Phone-style nav bar overlay for generate-bill */
-        .phone-nav {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            z-index: 999;
-            height: 58px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 16px;
-            background: rgba(242, 241, 236, 0.95);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border-bottom: 1px solid rgba(6, 8, 15, 0.15);
-            box-shadow: 0 1px 0 rgba(6, 8, 15, 0.04);
-        }
-        .nav-back-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            color: #06080F;
-            font-size: 0.88rem;
-            font-weight: 600;
-            cursor: pointer;
-            background: none;
-            border: 1px solid rgba(6, 8, 15, 0.15);
-            font-family: 'Inter', sans-serif;
-            padding: 8px 10px;
-            border-radius: 4px;
-            transition: all 0.18s;
-            min-width: 72px;
-        }
-        .nav-back-btn:hover { background: #06080F; color: #F2F1EC; }
-        .nav-back-btn:active { transform: scale(0.95); }
-        .nav-back-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
-        .nav-title {
-            font-size: 0.93rem;
-            font-weight: 700;
-            color: #06080F;
-            letter-spacing: -0.02em;
-            text-align: center;
-            flex: 1;
-        }
-        .nav-spacer { min-width: 72px; }
-        /* Offset editor + preview for the fixed nav */
-        .app-layout { padding-top: 58px; }
-
         /* ---- Print: hide UI chrome, show only the invoice ---- */
         @media print {
             .phone-nav   { display: none !important; }
             .app-layout  { padding-top: 0 !important; }
         }
     </style>
+    <link rel="stylesheet" href="newbill.css">
+    <style id="nbFit" data-no-print></style>
 </head>
 
+<body class="nb">
 <div class="bg-glows">
     <div class="glow glow-1"></div>
     <div class="glow glow-2"></div>
@@ -78,12 +39,10 @@
 </div>
 
     <nav class="phone-nav">
-        <button class="nav-back-btn" onclick="goBack()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-            Back
-        </button>
-        <div class="nav-title">Generate Bill</div>
-        <div class="nav-spacer"></div>
+        <a class="nb-back" id="nbBack" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Home</span></a>
+        <h1 id="nbTitle">New bill</h1>
+        <p id="nbSub">&nbsp;</p>
+        <img src="/art/bill.webp" alt="">
     </nav>
 
 <div class="app-layout">
@@ -101,142 +60,92 @@
         <div class="bill-layout">
             <!-- EDITOR SIDEBAR -->
             <aside class="editor">
-                <div class="editor-header">
-                    <h2>Invoice Details</h2>
-                </div>
+                <form id="invoiceForm" autocomplete="off">
+                    <p class="nb-note" id="nbNote" role="status" hidden></p>
 
-                    <form id="invoiceForm">
-                        <!-- BILL NUMBER (NEW) -->
-                        <section class="section">
-                            <h3>Bill Number</h3>
-                            <div class="form-group">
-                                <label for="billNumber">Bill Number</label>
-                                <input type="number" id="billNumber" placeholder="Auto-generated..." required>
-                                <small style="color: var(--text-muted); font-size: 0.85rem;">Auto-populated. You can
-                                    edit
-                                    before saving.</small>
-                            </div>
-                        </section>
-
-                        <!-- INVOICE META -->
-                        <section class="section">
-                            <h3>Invoice Info</h3>
-                            <div class="grid-2">
-                                <div class="field">
-                                    <label>Invoice No</label>
-                                    <input type="text" id="invoiceNo">
-                                </div>
-                                <div class="field">
-                                    <label>Date</label>
-                                    <input type="date" id="invoiceDate">
-                                </div>
-                                <div class="field">
-                                    <label>DC No</label>
-                                    <input type="text" id="dcNo">
-                                </div>
-                                <div class="field">
-                                    <label>Ref No</label>
-                                    <input type="text" id="refNo">
-                                </div>
-                                <div class="field">
-                                    <label>Ref Date</label>
-                                    <input type="date" id="refDate">
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- BUYER DETAILS -->
-                        <section class="section">
-                            <h3>Buyer Details</h3>
-                            <div class="field relative">
-                                <label>Buyer Name</label>
-                                <input type="text" id="buyerName" placeholder="Search buyer..."
-                                    autocomplete="off">
-                                <div id="buyerAutocomplete" class="autocomplete-dropdown"></div>
-                            </div>
-                            <div class="field">
-                                <label>Address</label>
-                                <textarea id="buyerAddress" rows="3" placeholder="Full Address"></textarea>
-                            </div>
-                            <div class="field">
-                                <label>Buyer GSTIN</label>
-                                <input type="text" id="buyerGst" placeholder="29AAATA...">
-                            </div>
-                        </section>
-
-                        <!-- ITEMS ADDITION -->
-                        <section class="section">
-                            <h3>Add Items</h3>
-                            <div class="field relative">
-                                <label>Description</label>
-                                <input type="text" id="itemDesc" placeholder="Product Name" autocomplete="off">
-                                <div id="productAutocomplete" class="autocomplete-dropdown"></div>
-                            </div>
-                            <div class="grid-2">
-                                <div class="field">
-                                    <label>HSN/SAC</label>
-                                    <input type="text" id="itemHsn">
-                                </div>
-                                <div class="field">
-                                    <label>Quantity</label>
-                                    <div style="display:flex; gap:6px; align-items:center;">
-                                        <input type="number" id="itemQty" value="1" style="flex:1; min-width:0;">
-                                        <select id="itemUnit" style="flex:0 0 auto; width:72px;">
-                                            <option value="nos." selected>nos.</option>
-                                            <option value="kg">kg</option>
-                                            <option value="rolls">rolls</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="grid-2">
-                                <div class="field">
-                                    <label>Rate (₹)</label>
-                                    <input type="number" id="itemRate" step="0.01">
-                                </div>
-                                <div class="field">
-                                    <label>GST %</label>
-                                    <select id="itemGst">
-                                        <option value="0">0%</option>
-                                        <option value="5">5%</option>
-                                        <option value="12">12%</option>
-                                        <option value="18" selected>18%</option>
-                                        <option value="28">28%</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <button type="button" id="addItemBtn" class="btn-primary">+ Add Item</button>
-
-                            <!-- Courier Charge (hidden input — controlled by the button below) -->
-                            <input type="number" id="courierCharge" step="0.01" min="0" value="0" style="display:none;">
-
-                            <!-- Mini List of Added Items -->
-                            <div id="addedItemsList" class="added-items">
-                                <!-- Items will appear here -->
-                            </div>
-                        </section>
-
-                        <div class="action-buttons-group">
-                            <button type="button" id="igstModeBtn"
-                                style="background: #F2F1EC; border: 1px solid rgba(6, 8, 15, 0.25); color: #06080F;"
-                                title="Toggle IGST mode — shows IGST 18% instead of CGST 9% + SGST 9%">
-                                IGST
-                            </button>
-                            <button type="button" id="saveBillBtn" disabled
-                                style="background: #06080F; border: 1px solid #06080F; color: #F2F1EC;">Save to DB</button>
-                            <button type="button" id="printBtn" disabled>Print PDF</button>
-                            <button type="button" id="courierBtn"
-                                style="background: #F2F1EC; border: 1px solid rgba(6, 8, 15, 0.25); color: #06080F;"
-                                title="Set courier charges to add to the bill">
-                                Courier Charges
-                            </button>
-                            <button type="button" id="newBillBtn"
-                                style="display: none; background: #06080F; border: 1px solid #06080F; color: #F2F1EC;"
-                                title="Save current bill, print it, then click here to start the next bill">
-                                New Bill
-                            </button>
+                    <div class="nb-buyer">
+                        <div class="nb-grow">
+                            <span class="nb-lab">Bill to</span>
+                            <b id="nbBuyerName">No customer yet</b>
+                            <small id="nbBuyerSub"></small>
                         </div>
-                    </form>
+                        <button type="button" class="nb-link" id="nbBuyerEdit" hidden>Edit</button>
+                        <button type="button" class="nb-link" id="nbBuyerPick">Choose</button>
+                    </div>
+
+                    <ul class="nb-items" id="nbItems"></ul>
+                    <button type="button" class="nb-add" id="nbAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add item</button>
+
+                    <details class="nb-more" id="nbMore">
+                        <summary><span>Bill details</span><small id="nbMoreSub"></small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+                        <div class="nb-grid">
+                            <div class="field"><label for="billNumber">Bill number</label><input type="number" inputmode="numeric" id="billNumber" required></div>
+                            <div class="field"><label for="invoiceNo">Invoice no.</label><input type="text" id="invoiceNo"></div>
+                            <div class="field nb-wide"><label for="invoiceDate">Bill date</label><input type="date" id="invoiceDate"></div>
+                            <div class="field nb-wide"><label for="dcNo">DC no.</label><input type="text" id="dcNo"></div>
+                            <div class="field"><label for="refNo">Ref no.</label><input type="text" id="refNo"></div>
+                            <div class="field"><label for="refDate">Ref date</label><input type="date" id="refDate"></div>
+                            <div class="field nb-wide"><label for="courierCharge">Courier charge (₹)</label><input type="number" inputmode="decimal" id="courierCharge" step="0.01" min="0" value="0"></div>
+                            <button type="button" class="nb-switch nb-wide" id="igstModeBtn" role="switch" aria-checked="false"><span>IGST (customer outside Karnataka)</span><i aria-hidden="true"></i></button>
+                        </div>
+                    </details>
+
+                    <dl class="nb-sums" id="nbSums"></dl>
+
+                    <!-- Used by script.js and supabase-integration.js. The new buttons press these. -->
+                    <div hidden>
+                        <div id="addedItemsList"></div>
+                        <button type="button" id="saveBillBtn" disabled>Save to DB</button>
+                        <button type="button" id="printBtn" disabled>Print PDF</button>
+                        <button type="button" id="newBillBtn">New Bill</button>
+                    </div>
+
+                    <!-- CUSTOMER -->
+                    <div class="nb-sheet" id="nbBuyerSheet" role="dialog" aria-modal="true" aria-label="Customer" hidden>
+                        <div class="nb-card">
+                            <div class="nb-shead"><h2>Customer</h2><button type="button" class="nb-link nb-close">Done</button></div>
+                            <div class="nb-sbody">
+                                <div class="field"><label for="buyerName">Name</label><input type="text" id="buyerName" placeholder="Search or type a new name" autocomplete="off" autocapitalize="words" enterkeyhint="done">
+                                    <div id="buyerAutocomplete" hidden></div></div>
+                                <div class="nb-list" id="nbBuyerList"></div>
+                                <div id="nbBuyerFields">
+                                    <div class="field"><label for="buyerAddress">Address</label><textarea id="buyerAddress" rows="3"></textarea></div>
+                                    <div class="field"><label for="buyerGst">GSTIN (if they have one)</label><input type="text" id="buyerGst" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+                                    <button type="button" class="nb-main nb-close">Done</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ITEM -->
+                    <div class="nb-sheet" id="nbItemSheet" role="dialog" aria-modal="true" aria-label="Add item" hidden>
+                        <div class="nb-card">
+                            <div class="nb-shead"><h2>Add item</h2><button type="button" class="nb-link nb-close">Cancel</button></div>
+                            <div class="nb-sbody">
+                                <div class="field"><label for="itemDesc">Item</label><input type="text" id="itemDesc" placeholder="Search items" autocomplete="off">
+                                    <div id="productAutocomplete" class="nb-list"></div></div>
+                                <div class="nb-grid" id="nbItemFields">
+                                    <div class="field"><label for="itemQty">Quantity</label><input type="number" inputmode="decimal" id="itemQty" value="1"></div>
+                                    <div class="field"><label for="itemUnit">Unit</label><select id="itemUnit"><option value="nos." selected>nos.</option><option value="kg">kg</option><option value="rolls">rolls</option></select></div>
+                                    <div class="field"><label for="itemRate">Rate (₹)</label><input type="number" inputmode="decimal" id="itemRate" step="0.01"></div>
+                                    <div class="field"><label for="itemGst">GST</label><select id="itemGst"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
+                                    <div class="field nb-wide"><label for="itemHsn">HSN/SAC</label><input type="text" id="itemHsn" inputmode="numeric" autocomplete="off"></div>
+                                    <p class="nb-err nb-wide" id="nbItemErr" role="alert" hidden></p>
+                                    <button type="button" id="nbItemAdd" class="nb-main nb-wide">Add item</button>
+                                    <button type="button" id="addItemBtn" hidden>Add</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="nb-bar">
+                    <div class="nb-grow"><span class="nb-lab">Total</span><b id="nbTotal">₹0</b></div>
+                    <button type="button" class="nb-ghost" id="nbNext" hidden>Next bill</button>
+                    <button type="button" class="nb-ghost" id="nbPrint" hidden>Print</button>
+                    <button type="button" class="nb-main" id="nbSave" disabled>Save</button>
+                </div>
+                <div class="nb-toast" id="nbToast" role="status" hidden><span></span><button type="button">Undo</button></div>
             </aside>
 
             <!-- PREVIEW AREA -->
@@ -449,6 +358,8 @@
 
 <!-- Main application scripts -->
 <script src="script.js?v=2"></script>
+<script src="pdf-share.js"></script>
+<script src="newbill.js"></script>
 <script>
     // Navigation between main sections
     function showSection(section) {

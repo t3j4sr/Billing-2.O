@@ -3,14 +3,13 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Payments — RST Marketing</title>
+    <title>Payments</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap">
     <link rel="stylesheet" href="theme.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         /* ============================================================
@@ -910,11 +909,13 @@
         .stmt-table tfoot td.right { text-align: right; }
 
         .stmt-footer-note { margin-top: 28px; font-size: 0.78rem; color: #06080F; text-align: center; }
+        .stmt-bank { margin-top: 18px; border: 1px solid #06080F; padding: 8px 12px; font-size: 0.83rem; line-height: 1.5; break-inside: avoid; page-break-inside: avoid; }
+        .stmt-bank-title { font-weight: bold; text-decoration: underline; margin-bottom: 2px; }
         .stmt-sign-row { display: flex; justify-content: space-between; margin-top: 48px; font-size: 0.83rem; border-top: 1px solid #06080F; padding-top: 8px; }
 
         @media print {
             body > * { display: none !important; }
-            #stmtOverlay { display: block !important; position: static !important; background: none !important; backdrop-filter: none !important; overflow: visible !important; padding: 0 !important; }
+            #stmtOverlay { display: block !important; position: static !important; background: none !important; backdrop-filter: none !important; overflow: visible !important; padding: 0 !important; animation: none !important; }
             .stmt-top-bar { display: none !important; }
             .stmt-card { box-shadow: none !important; border-radius: 0 !important; padding: 24px 32px !important; max-width: 100% !important; }
             .stmt-table th, .stmt-table td { font-size: 0.78rem !important; }
@@ -923,9 +924,20 @@
     </style>
 
     <script src="supabase-config.js"></script>
+    <script src="pdf-share.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/icon-180.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="RST Billing">
+    <meta name="theme-color" content="#1cbbe6">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="pages.css">
 </head>
 
-<body>
+<body class="rst p-pay">
+    <div id="rst"></div>
+    <!-- The parts below hold the page's working code and print sheets. The screen itself is drawn by payments.js. -->
     <div class="bg-glows">
         <div class="glow glow-1"></div>
         <div class="glow glow-2"></div>
@@ -1082,8 +1094,8 @@
         <div style="width:100%; max-width:820px;">
             <!-- Controls bar (hidden on print) -->
             <div class="stmt-top-bar">
-                <button class="stmt-close-btn" onclick="closeStatement()">✕ Close</button>
-                <button class="stmt-print-btn" onclick="doPrintStatement()">🖨️ Print / Save PDF</button>
+                <button class="stmt-close-btn" onclick="closeStatement()">Close</button>
+                <button class="stmt-print-btn" onclick="doPrintStatement()">Print or save PDF</button>
             </div>
             <!-- Statement document -->
             <div class="stmt-card" id="stmtContent"></div>
@@ -1960,6 +1972,14 @@
                         </tr>
                     </tfoot>
                 </table>
+                <div class="stmt-bank">
+                    <div class="stmt-bank-title">Bank Details</div>
+                    <div><strong>Bank Name:</strong> Axis Bank</div>
+                    <div><strong>Account Name:</strong> R S T Marketing</div>
+                    <div><strong>Account No:</strong> 926020015215849</div>
+                    <div><strong>IFSC Code:</strong> UTIB0001770</div>
+                    <div><strong>UPI Number:</strong> 8123034999</div>
+                </div>
                 <div class="stmt-sign-row">
                     <div>Authorised Signatory</div>
                 </div>
@@ -1974,6 +1994,13 @@
         }
 
         function doPrintStatement() {
+            // On a phone: make a named PDF and open the share menu. Laptop printing is unchanged.
+            if (window.RSTPdf && RSTPdf.isPhone()) {
+                const party = document.querySelector('#stmtContent .stmt-buyer-row div').textContent.replace(/^\s*Party:\s*/, '');
+                const d = new Date(), day = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+                RSTPdf.open({ name: `RST-Statement-${RSTPdf.cleanName(party)}-${day}.pdf`, title: 'Statement ready', margin: 10, css: '.stmt-card,.stmt-table th,.stmt-table td{background:#fff!important}' });
+                return;
+            }
             window.print();
         }
 
@@ -2030,6 +2057,8 @@
             if (e.target === this) closePendingBillsModal();
         });
     </script>
+    <script src="pages.js"></script>
+    <script src="payments.js"></script>
 </body>
 
 </html>

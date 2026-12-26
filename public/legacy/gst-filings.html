@@ -3,13 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GST Filings — RST Marketing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GST filing</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap">
     <link rel="stylesheet" href="theme.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         * {
@@ -859,9 +858,20 @@
         }
     </style>
     <script src="supabase-config.js"></script>
+    <script src="pdf-share.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/icon-180.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="RST Billing">
+    <meta name="theme-color" content="#cbdcf8">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="pages.css">
 </head>
 
-<body>
+<body class="rst p-gst">
+    <div id="rst"></div>
+    <!-- The parts below hold the page's working code and print sheets. The screen itself is drawn by gst.js. -->
     <div class="bg-glows">
         <div class="glow glow-1"></div>
         <div class="glow glow-2"></div>
@@ -1285,6 +1295,19 @@
                 document.getElementById('panelNonGST').classList.add('print-target');
             }
 
+            // On a phone: make a named PDF and open the share menu. Laptop printing is unchanged.
+            if (window.RSTPdf && RSTPdf.isPhone()) {
+                const month = document.getElementById('filingMonthLabel').textContent;
+                RSTPdf.open({
+                    name: `RST-${type === 'gst' ? 'GST' : 'Non-GST'}-Sales-${RSTPdf.cleanName(month)}.pdf`,
+                    title: `${month} sheet ready`, w: 297, h: 210,
+                    css: '#filingOverlay .filing-shell{background:#fff!important;border:0!important;border-radius:0!important}.print-page-footer{display:none!important}.filing-table-wrapper{overflow:visible!important}.filing-table-wrapper th{min-width:0!important}'
+                });
+                document.getElementById('panelGST').classList.remove('print-target');
+                document.getElementById('panelNonGST').classList.remove('print-target');
+                return;
+            }
+
             // Populate custom footer: file location only (browser header shows time)
             document.getElementById('printFooterUrl').textContent = window.location.href;
 
@@ -1325,6 +1348,8 @@
                 .replace(/"/g, '&quot;');
         }
     </script>
+    <script src="pages.js"></script>
+    <script src="gst.js"></script>
 </body>
 
 </html>
